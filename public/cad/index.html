@@ -1,0 +1,303 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>CYTO-VISION · CAD Engineering</title>
+
+<style>
+:root{--bg:#0a0f1a;--pn:#0e1625;--ln:#1c2a42;--tx:#d6e0ee;--mu:#7d8da6;--ac:#2ea8ff;--ac2:#46d0e8;--wn:#f0a24a;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--tx);font:13px/1.5 'IBM Plex Sans',system-ui,sans-serif}
+#app{height:100%;display:grid;grid-template-rows:48px 1fr}
+header{display:flex;align-items:center;gap:16px;padding:0 14px;border-bottom:1px solid var(--ln);background:var(--pn)}
+header b{font-weight:600;letter-spacing:.08em;font-size:15px}header span{color:var(--mu)}
+.tabs{margin-left:auto;display:flex;gap:4px}
+.tabs button{background:none;border:0;color:var(--mu);padding:14px 10px;font:inherit;border-bottom:2px solid transparent}
+.tabs .on{color:var(--tx);border-color:var(--ac)}.tabs button:disabled{opacity:.55}
+main{display:grid;grid-template-columns:232px 1fr 330px;min-height:0}
+aside{background:var(--pn);overflow:auto;padding:10px}
+#tree{border-right:1px solid var(--ln)}#info{border-left:1px solid var(--ln)}
+h3{font-size:12px;color:var(--mu);font-weight:500;margin:12px 6px 4px}
+#tree button{display:flex;width:100%;align-items:center;gap:8px;background:none;border:0;border-radius:4px;color:var(--tx);font:inherit;padding:5px 8px;text-align:left;cursor:pointer}
+#tree button:hover{background:#15213a}#tree button.on{background:#12304f;box-shadow:inset 2px 0 var(--ac)}
+#tree i{font:11px 'IBM Plex Mono',monospace;color:var(--mu);margin-left:auto}
+#tree em{width:7px;height:7px;border-radius:50%;background:#2b3a55;flex:none}#tree .dt em{background:var(--wn)}
+#vp{position:relative;min-height:0;background:radial-gradient(ellipse at 50% 35%,#13203a,#080d17)}
+canvas{display:block;width:100%;height:100%;outline:0}
+#bar{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:4px;padding:6px;background:#0d1626ee;border:1px solid var(--ln);border-radius:8px;max-width:calc(100% - 16px)}
+button{font:inherit}
+#bar button,.acts button{background:#122036;border:1px solid var(--ln);color:var(--tx);border-radius:5px;padding:4px 9px;cursor:pointer}
+#bar button:hover,.acts button:hover{border-color:var(--ac)}button:focus-visible,input:focus-visible{outline:2px solid var(--ac2);outline-offset:1px}
+.pri{background:#0f4f86!important;border-color:var(--ac)!important}
+#bar label{display:flex;align-items:center;gap:6px;color:var(--mu);padding:0 6px}
+#lbl{position:absolute;pointer-events:none;transform:translate(-50%,-130%);font:11px 'IBM Plex Mono',monospace;background:#071120e6;border:1px solid var(--ac2);color:var(--ac2);padding:2px 7px;border-radius:3px;white-space:nowrap;display:none}
+#hint{position:absolute;left:12px;top:10px;color:var(--mu);font:11px 'IBM Plex Mono',monospace;line-height:1.6}
+.hd h2{margin:0 0 6px;font-size:17px;font-weight:600}.tag{display:inline-block;font:11px 'IBM Plex Mono',monospace;border:1px solid var(--ln);border-radius:3px;padding:0 6px;margin-right:4px;color:var(--ac2)}.tag.warn{color:var(--wn);border-color:var(--wn)}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+#info h4{margin:14px 0 3px;font-size:12px;color:var(--mu);font-weight:500}#info p,#info ul{margin:0}#info ul{padding-left:16px}
+.chips{display:flex;flex-wrap:wrap;gap:5px}.chips button{background:#0f1c31;border:1px solid var(--ln);color:var(--ac);border-radius:4px;padding:1px 7px;cursor:pointer;font-size:12px}
+.kv{display:grid;grid-template-columns:90px 1fr;gap:6px;padding:5px 0;border-bottom:1px solid var(--ln)}.kv span{color:var(--mu)}
+.note{color:var(--mu);font-size:12px;margin-top:14px}
+@media(max-width:900px){html,body{height:auto}#app{height:auto}main{grid-template-columns:1fr}#vp{height:68vh}#tree,#info{border:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+:root{--bg:#1f2226;--pn:#2a2d32;--ln:#41454c;--tx:#dde1e7;--mu:#9aa1ab}
+#vp{background:#0b1c2b!important}
+#tree button:hover{background:#363a40}#tree button.on{background:#27415f;box-shadow:inset 2px 0 #3d9bff}
+#bar{background:#2a2d32f2}#bar button,.acts button,#bar select{background:#3a3e45;border:1px solid #50555d;color:var(--tx)}#bar select{border-radius:5px;padding:3px 6px;font:inherit}
+.chips button{background:#33373d}
+summary{cursor:pointer;padding:3px 2px;color:var(--mu);user-select:none}#tree details details{margin-left:12px}#tree>details>summary{color:var(--tx);font-weight:600}
+#vc{position:absolute;right:16px;top:14px;width:64px;height:64px}#cube{position:relative;width:64px;height:64px;transform-style:preserve-3d}
+.f{position:absolute;left:4px;top:4px;width:56px;height:56px;display:flex;align-items:center;justify-content:center;background:#3b3f46ee;border:1px solid #6a707a;color:#dde1e7;font:10px 'IBM Plex Sans',sans-serif;cursor:pointer;backface-visibility:hidden}.f:hover{background:#2f6fb5}
+#sq{color:var(--mu);padding:0 6px;align-self:center}
+</style><style id="site-theme">@font-face{font-family:Manrope;src:url(./fonts/manrope.woff2) format("woff2");font-weight:200 800;font-display:swap}@font-face{font-family:Syne;src:url(./fonts/syne.woff2) format("woff2");font-weight:400 800;font-display:swap}@font-face{font-family:"IBM Plex Mono";src:url(./fonts/plex-mono.woff2) format("woff2")}
+:root{--bg:#080811;--pn:#100F20;--ln:#2a2745;--tx:#F5F3FF;--mu:#AAA7BE;--ac:#43D9E9;--ac2:#9B6DFF;--wn:#F3B66B}
+html,body{font-family:Manrope,system-ui,sans-serif;background:#080811;letter-spacing:.003em}header{display:none}#app{grid-template-rows:1fr}
+#vp{background:#080811!important}canvas{touch-action:none}
+#tree,#info{background:#0c0b1a}#info{border-left:1px solid #2a2745}#tree{border-right:1px solid #2a2745}
+#tree button:hover{background:#19172A}#tree button.on{background:#221b45;box-shadow:inset 2px 0 #9B6DFF}#tree i,#lbl,#hint,.tag{font-family:"IBM Plex Mono",monospace}
+#tree em{background:#3a3560}#tree .dt em{background:#F3B66B}summary{color:#AAA7BE}
+#bar{background:#100F20ee;border-color:#2a2745;border-radius:14px;backdrop-filter:blur(10px)}#bar button,.acts button,#bar select{background:#19172A;border:1px solid #2a2745;color:#F5F3FF;border-radius:999px}#bar button{padding:4px 11px}#bar button:hover,.acts button:hover{border-color:#9B6DFF}
+#bar select{padding:3px 10px}.pri{background:#713BFF!important;border-color:#9B6DFF!important}
+.f{background:#19172Aee;border-color:#3a3560}.f:hover{background:#713BFF}#lbl{background:#080811e6;border-color:#43D9E9;color:#43D9E9}
+.hd h2{font:600 22px/1.12 Syne,Manrope,sans-serif;letter-spacing:-.025em;margin:0 0 10px}.tag{border-color:#3a3560;color:#43D9E9;border-radius:999px;padding:1px 9px;letter-spacing:.06em}
+#info h4{font:500 10.5px "IBM Plex Mono",monospace;color:#9B6DFF;letter-spacing:.12em;text-transform:uppercase;margin:18px 0 4px}#info p,#info li{color:#d8d5ea;line-height:1.55}
+.kv{border-color:#2a2745}.chips button{background:#19172A;border-color:#3a3560;color:#43D9E9;border-radius:999px}
+.srch{position:sticky;top:0;z-index:3;background:#0c0b1a;padding:8px 6px}.srch input{width:100%;background:#19172A;border:1px solid #2a2745;color:#F5F3FF;border-radius:999px;padding:8px 14px;font:inherit}.srch input:focus{outline:2px solid #43D9E9}
+.chips2{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.chips2 span{background:#19172A;border:1px solid #2a2745;border-radius:999px;padding:3px 11px;font-size:12px;cursor:pointer;user-select:none}.chips2 span:hover{border-color:#9B6DFF}.chips2 span:focus-visible{outline:2px solid #43D9E9}
+.chips2 .on2{background:linear-gradient(135deg,#713BFF,#9B6DFF);border-color:#9B6DFF;color:#fff}
+.mdl{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12px;color:#AAA7BE}.mdl .chips2{margin:0}
+#asmnote{color:#AAA7BE;font-size:12px;margin:8px 0 0}#none{color:#F3B66B;font-size:12px}
+.mtog{display:none}
+@media(max-width:1100px){#app,html,body{height:100%}main{display:flex!important;flex-direction:column;min-height:0;overflow:hidden}#vp{order:0;flex:1 1 auto;min-height:200px;height:auto}.mtog:nth-of-type(1){order:1}#tree{order:2}.mtog:nth-of-type(2){order:3}#info{order:4}
+ .mtog{display:flex;justify-content:space-between;align-items:center;width:100%;background:#100F20;border:0;border-top:1px solid #2a2745;color:#F5F3FF;font:600 13px Manrope,sans-serif;padding:12px 14px;cursor:pointer}.mtog b{font:11px "IBM Plex Mono",monospace;color:#43D9E9;font-weight:500}
+ #tree.cl,#info.cl{display:none}#tree,#info{max-height:46vh}#bar{bottom:8px;gap:3px;padding:5px;max-width:calc(100% - 16px)}#bar button,#bar select{font-size:11px;padding:3px 8px}#hint{display:none}#vc{transform:scale(.8);transform-origin:top right}}
+.f:focus-visible,#bar button:focus-visible,#bar select:focus-visible,.acts button:focus-visible,#tree button:focus-visible,.chips button:focus-visible,.chips2 span:focus-visible,.mtog:focus-visible{outline:2px solid #43D9E9;outline-offset:2px}#bar button:active,.acts button:active,.chips button:active,.chips2 span:active{transform:scale(.97)}#bar button,.acts button,.chips button,.chips2 span{transition:border-color .35s cubic-bezier(.2,.8,.2,1),background .35s,transform .15s}</style></head><body><div id="app">
+<header><b>CYTO-VISION</b><span>See Beyond the Visible · Intelligent Microscopy &amp; AI Analysis</span>
+<div class="tabs"><button class="on">CAD Engineering</button><button disabled title="Part 2 of the build">AI Laboratory</button></div></header>
+<main><aside id="tree" aria-label="Components"></aside>
+<div id="vp"><canvas id="cv" tabindex="0" aria-label="3D microscope viewport"></canvas><div id="lbl"></div><div id="vc"><div id="cube"><div class="f" data-v="front" style="transform:translateZ(28px)">Front</div><div class="f" data-v="rear" style="transform:rotateY(180deg) translateZ(28px)">Rear</div><div class="f" data-v="right" style="transform:rotateY(90deg) translateZ(28px)">Right</div><div class="f" data-v="left" style="transform:rotateY(-90deg) translateZ(28px)">Left</div><div class="f" data-v="top" style="transform:rotateX(90deg) translateZ(28px)">Top</div><div class="f" data-v="bottom" style="transform:rotateX(-90deg) translateZ(28px)">Bottom</div></div></div>
+<div id="hint">Drag: orbit · Wheel: zoom · Right-drag: pan<br>Click a part · W move · E rotate · Esc deselect<br>Grid: 20 mm · dimensions provisional</div>
+<div id="bar"><button data-v="front">Front</button><button data-v="rear">Rear</button><button data-v="left">Left</button><button data-v="right">Right</button><button data-v="top">Top</button><button data-v="bottom">Bottom</button><button data-v="iso">Isometric</button><button data-v="fit">Fit to view</button><button data-v="reset">Reset camera</button><select id="exm" aria-label="Explode mode"><option value="full">Full explosion</option><option value="sub">Subassembly</option><option value="seq">Sequence</option></select><label>Explode <input id="ex" type="range" min="0" max="1" step=".005" value="0"></label><button id="exa">Explode</button><button id="rea">Reassemble</button><span id="sq"></span><button id="ortho">Orthographic</button><button id="showall">Show all</button></div></div>
+<aside id="info" aria-live="polite"></aside></main></div>
+<script src="./three.min.js"></script>
+<script src="./OrbitControls.js"></script>
+<script src="./TransformControls.js"></script>
+<script>
+const T=THREE,$=s=>document.querySelector(s);
+const mk=(c,r,m=0)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const M={poly:mk(0xdde2e8,.45,.1),gr:mk(0x2b313b,.4,.6),st:mk(0xbcc3cc,.25,1),rub:mk(0x0e1014,.9),pcb:mk(0x0d5c30,.5,.2),ic:mk(0x15181d,.4,.5),au:mk(0xd4af37,.3,1),blue:mk(0x2563c9,.5),
+gl:new T.MeshStandardMaterial({color:0x6fb6ff,roughness:.05,metalness:.2,transparent:true,opacity:.55}),led:new T.MeshStandardMaterial({color:0xbfe6ff,emissive:0x5fc4ff,emissiveIntensity:1.4})};
+const box=(w,h,d,m,x,y,z)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);return o};
+const cyl=(r,l,m,x,y,z,ax,r2)=>{const o=new T.Mesh(new T.CylinderGeometry(r2??r,r,l,32),m);o.position.set(x,y,z);if(ax=='x')o.rotation.z=Math.PI/2;return o};
+const scr=document.createElement('canvas');scr.width=256;scr.height=128;{const x=scr.getContext('2d');x.fillStyle='#04101c';x.fillRect(0,0,256,128);x.fillStyle='#46d0e8';x.font='600 26px sans-serif';x.fillText('CYTO-VISION',16,44);x.fillStyle='#8fd3ff';x.font='20px monospace';x.fillText('10x   Ready',16,84);x.fillStyle='#34d399';x.beginPath();x.arc(228,24,7,0,7);x.fill()}
+const st=new T.CanvasTexture(scr);st.encoding=T.sRGBEncoding;
+const wire=l=>l.map(([c,p])=>new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(p.map(q=>new T.Vector3(...q))),24,.14,8),mk(c,.6)));
+const D=[
+{id:'BAS-001',n:'Base & Chassis',s:'Structure',f:'Carries the whole instrument and houses the illuminator.',w:'A wide, heavy footprint keeps the centre of gravity low; rubber feet damp vibration.',d:'Graphite metal plate with four polymer feet. The column mounts at the rear edge.',i:'Gravity load, table vibration',o:'Stable reference plane',sp:['≈ 160 × 20 × 200 mm (provisional)','Mass ≈ 0.9 kg (est.)'],c:['FRM-001','ILL-001'],
+b:()=>[box(16,1.6,20,M.gr,0,1.2,0),...[[-6,-8],[6,-8],[-6,8],[6,8]].map(([x,z])=>cyl(1,.4,M.rub,x,.2,z))]},
+{id:'FRM-001',n:'Column & Arm',s:'Structure',f:'Holds optics, stage and electronics in a fixed relationship.',w:'A rigid C-shaped column keeps the optical axis aligned under load.',d:'Polymer-clad column and arm. Side faces carry electronics brackets; the front face carries the OLED display.',i:'Mounting loads',o:'Aligned mounting faces',sp:['≈ 330 mm overall height (provisional)'],c:['BAS-001','OPT-001','OPT-002','STG-001','BRK-001','DSP-001'],
+b:()=>[box(3.2,23,3.2,M.poly,0,13.5,-7),box(3.2,3,10.2,M.poly,0,23.5,-3.5),cyl(1.5,3.2,M.poly,0,23.5,1.6,'x')]},
+{id:'OPT-001',n:'Binocular Eyepiece Head',s:'Optics',f:'Lets the user view the specimen and feeds the camera port.',w:'A beam-splitting prism sends part of the light to the eyepieces and the rest vertically to the camera.',d:'Head with two inclined tubes and eyepieces, plus a vertical camera port.',i:'Image light from the objective',o:'Visual image; light to camera',sp:['Tube angle ≈ 30° (provisional)','Eyepieces 10× (planned)'],c:['OPT-002','CAM-001','FRM-001'],
+b:()=>{const g=new T.Group();g.position.set(0,27.5,.4);g.rotation.x=.5;[-1,1].forEach(s=>g.add(cyl(.9,3.6,M.gr,s*1.4,1.8,0),cyl(.75,1.8,M.st,s*1.4,4.5,0),cyl(1,.5,M.rub,s*1.4,5.65,0,0,.85)));return[box(4.4,2.5,4.6,M.gr,0,26.25,.2),g]}},
+{id:'CAM-001',n:'Camera Module',s:'Optics',f:'Captures digital images of the specimen for analysis.',w:'A CMOS sensor turns light into charge, which is read out as digital pixels.',d:'Compact camera on a C-mount adapter at the camera port.',i:'Light from camera port; power; trigger',o:'Image stream to processing board',sp:['Sensor and interface: TBD','C-mount (planned)'],c:['OPT-001','PCB-001','WIR-001'],
+b:()=>[cyl(1.1,1.2,M.st,0,28.1,-1.6),box(3.4,3.2,4.2,M.gr,0,30.3,-1.6),box(.5,.2,.5,M.led,1,32,-.4)]},
+{id:'OPT-002',n:'Objective Turret',s:'Optics',f:'Holds the objectives and switches magnification.',w:'A rotating nosepiece indexes each objective onto the optical axis.',d:'Knurled turret with three threaded ports, fixed under the arm tip.',i:'Manual rotation',o:'Selected objective on axis',sp:['3 positions','Thread type: TBD'],c:['OPT-003','FRM-001','OPT-001'],
+b:()=>[cyl(2,1.4,M.gr,0,21.3,0),cyl(2.1,.3,M.st,0,21.9,0)]},
+{id:'OPT-003',n:'Objective Lenses',s:'Optics',f:'Form the magnified primary image of the specimen.',w:'Multi-element lens groups; higher power means a shorter working distance.',d:'Three objectives of increasing length with front glass elements.',i:'Light through the specimen',o:'Magnified intermediate image',sp:['4× / 10× / 40× (planned)','NA and working distance: TBD'],c:['OPT-002','OPT-001','STG-001'],
+b:()=>[0,2.09,4.19].map((a,i)=>{const L=[3.4,3.9,4.2][i],g=new T.Group(),p=new T.Group();g.rotation.y=a;g.position.y=20.6;p.position.x=1.1;p.rotation.z=.3;
+[[new T.CylinderGeometry(.55,.75,L,24),M.st,-L/2],[new T.CylinderGeometry(.8,.8,.5,24),M.gr,-L*.4],[new T.CylinderGeometry(.35,.35,.12,24),M.gl,-L]].forEach(([G,m,y])=>p.add(new T.Mesh(G.translate(0,y,0),m)));g.add(p);return g})},
+{id:'OPT-004',n:'Condenser',s:'Optics',f:'Focuses illumination onto the specimen.',w:'A lens group converges LED light into a cone that fills the objective aperture.',d:'Lens in a ring below the stage with a top glass element.',i:'Light from the illuminator',o:'Focused light cone',sp:['Aperture control: TBD'],c:['ILL-001','STG-001'],
+b:()=>[cyl(1.8,1.6,M.st,0,13.6,0),cyl(2.1,.4,M.gr,0,14.4,0),cyl(1.2,.1,M.gl,0,14.7,0)]},
+{id:'ILL-001',n:'LED Illuminator',s:'Illumination',f:'Provides controllable transmitted light.',w:'A white LED is driven by regulated current or PWM; brightness is set from the app.',d:'LED on a finned-style housing in the base, with a light tube up to the condenser.',i:'Regulated power; brightness control',o:'Visible light',sp:['White LED (planned)','Drive current: TBD'],c:['PCB-002','OPT-004','BAS-001'],
+b:()=>[cyl(2.6,3,M.gr,0,3.8,0),cyl(1.6,.15,M.led,0,5.35,0),cyl(1.3,7.4,M.gr,0,9.1,0)]},
+{id:'STG-001',n:'Mechanical Stage',s:'Mechanics',f:'Holds the slide and moves it into focus.',w:'A carriage on the column moves vertically via the focus knobs; clips hold the slide.',d:'Flat stage with central aperture, glass slide and carriage block.',i:'Focus motion from knobs',o:'Specimen at focal plane',sp:['Travel: TBD','≈ 140 × 110 mm plate (provisional)'],c:['FRM-001','MEC-001','MEC-002','OPT-003','OPT-004'],
+b:()=>[box(14,.8,11,M.gr,0,16,1),cyl(2.4,.85,M.rub,0,16.01,0),box(7.6,.12,2.5,M.gl,0,16.46,.8),box(3,2.2,1,M.gr,0,16,-4.9)]},
+{id:'MEC-001',n:'Coarse Focus Knob',s:'Mechanics',f:'Moves the stage quickly for large focus changes.',w:'A pinion driven by the knob moves a rack on the stage carriage.',d:'Large knurled knobs on both sides of the column.',i:'Manual rotation',o:'Large vertical stage travel',sp:['Ratio: TBD'],c:['STG-001','MEC-002'],
+b:()=>[-1,1].flatMap(s=>[cyl(2.1,1.5,M.gr,s*2.4,8,-7,'x'),cyl(2.15,.9,M.rub,s*2.4,8,-7,'x')])},
+{id:'MEC-002',n:'Fine Focus Knob',s:'Mechanics',f:'Moves the stage in small steps for sharp focus.',w:'Reduction gearing gives very small travel per turn.',d:'Smaller steel knobs mounted coaxially outside the coarse knobs.',i:'Manual rotation',o:'Fine vertical stage travel',sp:['Ratio: TBD'],c:['MEC-001','STG-001'],
+b:()=>[-1,1].map(s=>cyl(1.2,1.2,M.st,s*3.7,8,-7,'x'))},
+{id:'DSP-001',n:'OLED Status Display',s:'Electronics',f:'Shows mode, magnification and system status.',w:'Self-emissive OLED pixels driven over a serial link.',d:'Compact display set in a bezel on the column front.',i:'Status data from processing board',o:'Visual status',sp:['≈ 1.3–2.4 in class (provisional)','Interface: TBD'],c:['PCB-001','FRM-001'],
+b:()=>{const p=new T.Mesh(new T.PlaneGeometry(4,2),new T.MeshBasicMaterial({map:st}));p.position.set(0,19.5,-4.88);return[box(4.6,2.6,.5,M.gr,0,19.5,-5.15),p]}},
+{id:'PCB-001',n:'Processing Board (PCB-001)',s:'Electronics',f:'Handles AI processing, data management and system control.',w:'A processor runs the analysis pipeline on camera frames and controls the other modules.',d:'Externally mounted board with processor, memory and connectors on the column side.',i:'Image stream; power',o:'Display data; control signals; stored results',sp:['Quad-core processor (est.)','Memory 4 GB (est.)','Power 5 V DC (est.)'],c:['CAM-001','DSP-001','PCB-002','BRK-001'],
+b:()=>[box(.25,5,4,M.pcb,3.4,20,-7),box(.3,1.4,1.4,M.ic,3.6,20.4,-7),box(.3,.8,.8,M.ic,3.6,19,-6),box(.8,.7,1.2,M.st,3.7,18.3,-8.2),box(.3,.3,2.2,M.au,3.6,21.8,-6.6)]},
+{id:'PCB-002',n:'Power Management Board',s:'Electronics',f:'Regulates and distributes power to every module.',w:'Switching regulators convert battery voltage to the rails the modules need.',d:'Smaller board below the processing board with regulators and terminals.',i:'Battery power',o:'Regulated rails',sp:['Rails 5 V / 3.3 V (est.)','Input range: TBD'],c:['PWR-001','PCB-001','ILL-001'],
+b:()=>[box(.25,4,3.4,M.pcb,3.4,14,-7),cyl(.7,.8,M.ic,3.8,14.6,-7.6,'x'),cyl(.45,.9,M.st,3.8,13,-6.2,'x'),box(.7,.8,1.4,M.blue,3.7,15.2,-6.2)]},
+{id:'PWR-001',n:'Battery / Power Module',s:'Electronics',f:'Stores energy for portable operation.',w:'Rechargeable cells with a protection circuit supply the power board.',d:'Battery pack on the left side of the column.',i:'Charge input',o:'Battery power',sp:['≈ 12 V nominal (est.)','Capacity: TBD'],c:['PCB-002','BRK-001'],
+b:()=>[box(3,6,3.6,M.gr,-3.6,14,-7),box(.7,.3,.7,M.au,-3.6,17.1,-6.2),box(.7,.3,.7,M.au,-3.6,17.1,-7.8)]},
+{id:'BRK-001',n:'Mounting Brackets',s:'Structure',f:'Fix the electronics to the column.',w:'Stand-offs space each board from the column face and take its weight.',d:'Steel stand-offs and a battery plate.',i:'Board and battery loads',o:'Rigid mounts',sp:['Fasteners: TBD'],c:['FRM-001','PCB-001','PCB-002','PWR-001'],
+b:()=>[[21.2,-8.4],[21.2,-5.6],[18.8,-8.4],[18.8,-5.6],[15,-8.4],[15,-5.6],[13,-8.4],[13,-5.6]].map(([y,z])=>cyl(.35,1.7,M.st,2.43,y,z,'x')).concat(box(.3,5,3,M.st,-1.9,14,-7))},
+{id:'WIR-001',n:'Wiring Harness',s:'Interconnect',f:'Carries power and data between modules.',w:'Colour-coded conductors are bundled and routed along the column.',d:'Five routed cables: camera, display, board-to-board, battery and LED.',i:'Power; data',o:'Power; data',sp:['Gauge and connectors: TBD'],c:['CAM-001','PCB-001','PCB-002','DSP-001','PWR-001','ILL-001'],
+b:()=>wire([[0x2563c9,[[1,30,-3.8],[2.6,28.5,-7],[3.7,24,-8],[3.7,22.5,-8.4]]],[0xe6c229,[[3.4,17.5,-6],[2.4,17.4,-5.6],[1,18.2,-5.1]]],[0xc43b3b,[[3.4,17.5,-8.2],[4.6,16.8,-8.2],[3.6,16,-8.2]]],[0x1a1a1a,[[3.4,12,-8.4],[2,11.2,-9.6],[-2,11.2,-9.6],[-3.6,11,-8.4]]],[0xe8e8e8,[[3.4,12,-6],[4.2,8,-4],[3.2,4.5,-1.5],[2.5,3.9,-.5]]]])}];
+Object.values(M).forEach(m=>m.side=T.DoubleSide);
+const lat=(p,m,x,y,z)=>{const o=new T.Mesh(new T.LatheGeometry(p.map(q=>new T.Vector2(q[0],q[1])),40),m);o.position.set(x,y,z);return o};
+const hexc=(r,l,m,x,y,z)=>{const o=new T.Mesh(new T.CylinderGeometry(r,r,l,6),m);o.position.set(x,y,z);o.rotation.z=Math.PI/2;return o};
+const rs=(w,h,r)=>{const s=new T.Shape(),a=w/2,b=h/2;s.moveTo(-a+r,-b);s.lineTo(a-r,-b);s.quadraticCurveTo(a,-b,a,-b+r);s.lineTo(a,b-r);s.quadraticCurveTo(a,b,a-r,b);s.lineTo(-a+r,b);s.quadraticCurveTo(-a,b,-a,b-r);s.lineTo(-a,-b+r);s.quadraticCurveTo(-a,-b,-a+r,-b);return s};
+const hl=(s,x,y,r)=>{const h=new T.Path();h.absarc(x,y,r,0,6.2832,true);s.holes.push(h);return s};
+const xt=(s,d,m,x,y,z,rx=0,ry=0,bv=.1)=>{const g=new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:bv>0,bevelSize:bv,bevelThickness:bv,bevelSegments:2,curveSegments:8});g.translate(0,0,-d/2);const o=new T.Mesh(g,m);o.position.set(x,y,z);o.rotation.set(rx,ry,0);return o};
+const scw=(x,y,z,ax,r=.3)=>{const g=new T.Group();g.add(new T.Mesh(new T.CylinderGeometry(r,r*1.05,.2,6),M.st),box(r*.9,.06,r*.25,M.rub,0,.1,0));g.rotation.set(...{x:[0,0,-1.5708],'-x':[0,0,1.5708],z:[1.5708,0,0],'-z':[-1.5708,0,0],y:[0,0,0]}[ax]);g.position.set(x,y,z);return g};
+const kn=(R,a,b,n,m,s)=>{const g=new T.Group();g.add(lat([[0,a],[R,a],[R,b],[R*.62,b],[R*.62,b-.18],[0,b-.18]],m,0,0,0));for(let i=0;i<n;i++){const t=i/n*6.2832,r=box(.2,b-a-.3,.26,M.rub,Math.cos(t)*R,(a+b)/2,Math.sin(t)*R);r.rotation.y=-t;g.add(r)}g.add(scw(0,b-.12,0,'y',.28));g.position.set(s*1.6,8,-7);g.rotation.z=-s*1.5708;return g};
+const pcb=(w,h,x,y,z)=>{const s=rs(w,h,.3);[[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([i,j])=>hl(s,i*(w/2-.4),j*(h/2-.4),.2));return xt(s,.25,M.pcb,x,y,z,0,1.5708,.02)};
+const cab=(c,pts,off)=>{const cv=new T.CatmullRomCurve3(pts.map(q=>new T.Vector3(q[0]+off[0],q[1]+off[1],q[2]+off[2]))),o=[new T.Mesh(new T.TubeGeometry(cv,40,.13,8),mk(c,.5)),new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(cv.getPoints(40).slice(16,22)),6,.2,8),M.rub)];[0,1].forEach(t=>{const p=cv.getPoint(t);o.push(box(.45,.45,.45,M.poly,p.x,p.y,p.z))});return o};
+const HOLES=[[17.9,-8.6],[17.9,-5.4],[22.1,-8.6],[22.1,-5.4],[12.4,-8.3],[12.4,-5.7],[15.6,-8.3],[15.6,-5.7]];
+const NB={
+'BAS-001':()=>{const o=[xt(rs(18,22,2),1.4,M.gr,0,1.1,0,-1.5708),xt(rs(15.4,19,1.6),.6,M.poly,0,2,0,-1.5708)];for(let i=0;i<7;i++)o.push(box(.35,.6,.12,M.ic,-2.7+i*.9,1.1,11.08));[[-6.5,-8.6],[6.5,-8.6],[-6.5,8.6],[6.5,8.6]].forEach(([x,z])=>o.push(scw(x,2.5,z,'y'),cyl(1.2,.4,M.rub,x*1.1,.2,z*.9)));return o},
+'FRM-001':()=>{const s=new T.Shape();s.moveTo(-8.6,1.9);s.lineTo(-5.4,1.9);s.lineTo(-5.4,21);s.quadraticCurveTo(-5.4,22,-4.4,22);s.lineTo(.4,22);s.quadraticCurveTo(1.9,22,1.9,23.5);s.quadraticCurveTo(1.9,25,.4,25);s.lineTo(-7.2,25);s.quadraticCurveTo(-8.6,25,-8.6,23.6);s.lineTo(-8.6,1.9);
+return[xt(s,3.2,M.poly,0,0,0,0,-1.5708,.15),box(4.8,.6,4.8,M.gr,0,2.5,-7),box(1,13,.12,M.ic,0,12,-8.7),cyl(1.7,.3,M.gr,0,21.95,0),...[-1,1].map(k=>cyl(1,.3,M.st,k*1.65,8,-7,'x')),scw(-1.8,2.8,-8.6,'y'),scw(1.8,2.8,-5.4,'y')]},
+'OPT-001':()=>{const g=new T.Group();g.position.set(0,27.4,.5);g.rotation.x=.5;[-1,1].forEach(s=>{const x=s*1.4;g.add(lat([[0,0],[1.05,0],[1.05,.4],[.92,.4],[.92,3.4],[.8,3.4],[.8,3.8],[0,3.8]],M.gr,x,0,0),lat([[0,3.7],[.78,3.7],[.78,4.4],[.9,4.4],[.9,4.7],[.76,4.7],[.76,5.9],[0,5.9]],M.st,x,0,0),lat([[.76,5],[.9,5],[.9,5.12],[.76,5.12]],M.au,x,0,0),lat([[.76,5.8],[.95,5.8],[1.05,6],[1.05,6.5],[.95,6.62],[.68,6.62],[.68,6.4],[.76,6.4]],M.rub,x,0,0),lat([[0,6.3],[.62,6.3],[.62,6.35],[0,6.35]],M.gl,x,0,0))});
+return[xt(rs(4.8,6.4,1.2),2.6,M.gr,0,26.3,-.1,-1.5708),lat([[0,27.55],[1.35,27.55],[1.35,28],[1.1,28],[1.1,28.4],[0,28.4]],M.gr,0,0,-1.8),cyl(.4,3.8,M.st,0,27.8,.9,'x'),g]},
+'CAM-001':()=>{const p=[[0,0],[1,0]];for(let i=0;i<4;i++)p.push([1,.15+i*.2],[1.12,.15+i*.2],[1.12,.25+i*.2],[1,.25+i*.2]);p.push([1,1],[0,1]);const o=[lat(p,M.st,0,27.9,-1.8),xt(rs(3.4,4.4,.5),3.2,M.gr,0,30.5,-1.8,-1.5708),box(1.1,.5,.4,M.st,0,30.2,-4.15),box(.8,.25,.42,M.rub,0,30.2,-4.15),box(.3,.15,.3,M.led,1.2,32.2,.1)];for(let i=0;i<6;i++)o.push(box(3,.5,.16,M.st,0,32.4,-3.3+i*.6));return o},
+'OPT-002':()=>{const o=[lat([[0,20.1],[1.7,20.1],[2.3,20.5],[2.5,20.9],[2.5,21.7],[2.2,22],[0,22]],M.gr,0,0,0),lat([[1.4,21.9],[1.8,21.9],[1.8,22.15],[1.4,22.15]],M.st,0,0,0)];for(let i=0;i<28;i++){const a=i/28*6.2832,b=box(.14,.75,.22,M.rub,Math.cos(a)*2.5,21.3,Math.sin(a)*2.5);b.rotation.y=-a;o.push(b)}return o},
+'OPT-003':()=>[0,2.09,4.19].map((a,i)=>{const L=[2.8,3.3,3.6][i],g=new T.Group(),p=new T.Group();g.rotation.y=a;g.position.y=20.6;p.position.x=1.1;p.rotation.z=.3;const th=[[0,0],[.6,0]];for(let k=0;k<4;k++)th.push([.6,-.1-k*.16],[.68,-.1-k*.16],[.68,-.2-k*.16],[.6,-.2-k*.16]);
+p.add(lat(th.concat([[.6,-.8],[0,-.8]]),M.st,0,0,0),lat([[0,-.8],[.78,-.8],[.78,-L*.42],[.7,-L*.42],[.7,-L*.72],[.52,-L*.72],[.52,-L+.15],[.38,-L+.15],[.38,-L],[0,-L]],M.gr,0,0,0),lat([[.79,-.85],[.82,-.85],[.82,-1.12],[.79,-1.12]],mk([0xd33b3b,0xe6c229,0x2f6fd6][i],.5),0,0,0),lat([[0,-L],[.3,-L],[.3,-L-.02],[0,-L-.02]],M.gl,0,0,0));g.add(p);return g}),
+'OPT-004':()=>[lat([[0,12.9],[1.2,12.9],[1.5,13.2],[1.5,14],[1.9,14],[1.9,14.8],[1.5,15],[0,15]],M.st,0,0,0),lat([[1.95,13.5],[2.25,13.5],[2.25,13.85],[1.95,13.85]],M.gr,0,0,0),cyl(1.1,.1,M.gl,0,15.05,0),box(.35,.2,2.8,M.st,0,13.7,2.1),cyl(.38,.5,M.rub,0,13.7,3.6),box(1.6,.6,4.2,M.gr,0,13,-3.5),box(2.4,1.4,.8,M.gr,0,13,-5),scw(0,13.4,-4.2,'y')],
+'ILL-001':()=>{const o=[cyl(2.3,3.2,M.gr,0,3.9,0)];for(let i=0;i<6;i++)o.push(cyl(2.75,.14,M.gr,0,2.7+i*.5,0));o.push(lat([[1.3,5.5],[2.3,5.5],[2.3,5.7],[1.6,5.8],[1.3,5.8]],M.st,0,0,0),cyl(1.15,.12,M.led,0,5.52,0),lat([[1.3,5.8],[1.3,12.8]],M.gr,0,0,0),lat([[1.3,8],[1.55,8],[1.55,8.5],[1.3,8.5]],M.st,0,0,0),lat([[1.3,11],[1.55,11],[1.55,11.5],[1.3,11.5]],M.st,0,0,0));return o},
+'STG-001':()=>[xt(hl(rs(14,11,1.2),0,1,2.7),.7,M.gr,0,16,1,-1.5708),xt(hl(rs(9.4,7.6,.8),0,.8,2.3),.5,M.st,0,16.6,.8,-1.5708),box(7.5,.12,2.5,M.gl,0,17.01,.8),box(1.8,.14,2.5,M.poly,-2.9,17.02,.8),box(.5,.3,3.2,M.st,-4.15,17.15,.8),box(.4,.25,3.4,M.st,4.2,17.15,.8),cyl(.12,1.6,M.st,5.3,17,.8,'x'),lat([[0,13.4],[.9,13.4],[.9,14.4],[.55,14.4],[.55,15.2],[0,15.2]],M.rub,6.6,0,3.4),lat([[0,14.4],[.5,14.4],[.5,15.6],[0,15.6]],M.st,6.6,0,3.4),box(10,.35,.5,M.st,0,15.55,-3.9),box(3.4,2.4,.8,M.gr,0,16,-4.9),scw(-1.2,16.5,-4.5,'z'),scw(1.2,16.5,-4.5,'z')],
+'MEC-001':()=>[-1,1].map(s=>kn(2.1,.1,1.6,22,M.gr,s)),
+'MEC-002':()=>[-1,1].map(s=>kn(1.2,1.65,2.85,16,M.st,s)),
+'DSP-001':()=>{const p=new T.Mesh(new T.PlaneGeometry(4,2),new T.MeshBasicMaterial({map:st}));p.position.set(0,19.5,-4.31);return[xt(rs(5.2,3.2,.4),.9,M.gr,0,19.5,-4.95,0,0,.08),xt(rs(4.5,2.5,.25),.1,M.ic,0,19.5,-4.4,0,0,.02),p,box(1.8,.5,.15,mk(0xd98a2b,.6),0,17.75,-4.9),box(1,.9,.2,M.st,-2.9,19.5,-5.3),box(1,.9,.2,M.st,2.9,19.5,-5.3),scw(-3,19.5,-5.2,'z',.22),scw(3,19.5,-5.2,'z',.22)]},
+'PCB-001':()=>{const o=[pcb(4,5,3.4,20,-7),box(.25,1.5,1.5,M.ic,3.7,20.5,-7),box(.9,.9,1.2,M.st,3.85,18,-8),box(.5,.1,1,M.rub,3.85,17.6,-8),box(.3,.5,2.4,M.ic,3.72,21.8,-6.6),box(.3,.35,1.8,M.poly,3.7,19,-6.1),cyl(.25,.6,M.st,3.8,19.3,-8.2,'x'),cyl(.25,.6,M.st,3.8,19.3,-7.5,'x')];for(let i=0;i<6;i++)o.push(box(.7,1.4,.1,M.st,4.1,20.5,-7.6+i*.3));for(let i=0;i<10;i++)o.push(box(.4,.12,.12,M.au,4,21.7,-7.6+i*.22),box(.4,.12,.12,M.au,4,21.9,-7.6+i*.22));for(let i=0;i<8;i++)o.push(box(.1,.18,.3,M.ic,3.58,18.6+(i%4)*.35,-5.8-Math.floor(i/4)*.5));return o},
+'PCB-002':()=>[pcb(3.4,4,3.4,14,-7),cyl(.7,.7,M.ic,3.9,14.6,-7.6,'x'),cyl(.45,1,M.st,3.95,13,-6.2,'x'),cyl(.45,1,M.st,3.95,13,-7.2,'x'),box(.8,.9,1.8,M.blue,3.95,15.3,-6.3),scw(4.4,15.3,-6.75,'x',.2),scw(4.4,15.3,-5.85,'x',.2),box(1,.8,1,M.ic,3.8,12.4,-7.9),box(.12,.8,.8,M.ic,3.62,14,-7.3),box(.2,.3,.7,M.au,3.65,14.1,-5.9)],
+'PWR-001':()=>[xt(rs(3.6,6,.5),3,M.gr,-3.6,14,-7,0,1.5708,.1),box(.05,3.8,2.6,M.poly,-5.25,14,-7),box(3.25,.06,3.7,M.ic,-3.6,12.7,-7),box(3.25,.06,3.7,M.ic,-3.6,15.3,-7),cyl(.28,.35,M.au,-3.6,17.3,-6.2),cyl(.28,.35,M.au,-3.6,17.3,-7.9),box(1,.6,.7,mk(0xe6c229,.5),-3.6,17.35,-7)],
+'BRK-001':()=>HOLES.map(([y,z])=>hexc(.38,1.7,M.st,2.44,y,z)).concat([box(.3,5.8,3.6,M.st,-1.85,14,-7),box(3.5,.25,4.2,M.st,-3.75,10.85,-7),box(.15,6.4,.5,M.st,-5.25,14,-5.9),box(.15,6.4,.5,M.st,-5.25,14,-8.1)]),
+'WIR-001':()=>[[[0x2563c9,0xdddddd],[[0,30.2,-4.4],[1.2,29.5,-6],[3.5,25,-8.6],[4.2,22.8,-8.4]]],[[0xe6c229,0xd98a2b],[[3.6,17.5,-6],[2.5,17.2,-5.7],[1.3,17.9,-5.2]]],[[0xc43b3b,0x1a1a1a],[[4.1,17.6,-8.4],[4.8,16.8,-8.4],[4.2,15.8,-8.4]]],[[0x1a1a1a,0xc43b3b],[[3.4,12,-8.4],[2,10.4,-9.8],[-2,10.4,-9.8],[-3.6,10.4,-8.9]]],[[0xe8e8e8,0x888888],[[3.9,12.1,-6],[4.3,8,-4],[3.4,4.5,-1.5],[2.7,4,-.4]]]].flatMap(([cs,p])=>cs.flatMap((c,i)=>cab(c,p,[i*.26,0,i*.26])))};
+D.push({id:'FST-001',n:'Electronics Fasteners',s:'Structure',f:'Clamp the boards onto their stand-offs.',w:'Screws thread into the stand-offs and pull each board against them.',d:'Pan-head screws at every board mounting hole.',i:'Tightening torque',o:'Clamped board joints',sp:['Thread size: TBD'],c:['BRK-001','PCB-001','PCB-002'],b:()=>HOLES.map(([y,z])=>scw(3.66,y,z,'x'))});
+D.forEach(d=>{if(NB[d.id])d.b=NB[d.id]});
+const XP={'ILL-001':[0,3,0],'OPT-004':[0,6,0],'STG-001':[0,9,0],'OPT-003':[0,13,0],'OPT-002':[0,16,0],'OPT-001':[0,19,0],'CAM-001':[0,25,0],'FRM-001':[0,0,-9],'DSP-001':[0,0,-3],'BRK-001':[4,0,-9],'PCB-001':[8,3,-9],'PCB-002':[8,-2,-9],'FST-001':[14,0,-9],'PWR-001':[-8,0,-9],'WIR-001':[3,4,-12],'MEC-001':[0,-4,-9],'MEC-002':[0,-8,-9]};
+Object.values(M).forEach(m=>{m.metalness=Math.min(m.metalness,.3);m.roughness=Math.max(m.roughness,.55);m.envMapIntensity=.55;m.polygonOffset=true;m.polygonOffsetFactor=1;m.polygonOffsetUnits=1});
+M.poly.color.set(0xc3c7cc);M.gr.color.set(0x3a3e45);M.st.color.set(0xa7adb5);M.rub.color.set(0x16181b);M.pcb.color.set(0x1f6b3a);M.ic.color.set(0x1d2024);M.led.emissiveIntensity=.25;
+const drop=id=>{const i=D.findIndex(d=>d.id==id);if(i>=0)D.splice(i,1)},ob=(id,b)=>{D.find(x=>x.id==id).b=b};
+const nd=(id,n,f,c,b,sp)=>D.push({id,n,s:'',f,w:'Located by its mating faces and secured with fasteners.',d:'Separately modelled manufactured part in the CYTO-VISION assembly.',i:'Mounting loads',o:'Located, constrained part',sp:sp||['Dimensions provisional'],c,b});
+const grp=s=>{const g=new T.Group();g.position.set(s*1.4,27.4,.5);g.rotation.x=.5;return g};
+const eyeT=s=>{const g=grp(s);g.add(lat([[0,0],[1.05,0],[1.05,.4],[.92,.4],[.92,3.4],[.8,3.4],[.8,3.8],[0,3.8]],M.gr,0,0,0));return g};
+const eyeP=s=>{const g=grp(s);g.add(lat([[.78,3.3],[.97,3.3],[.97,3.65],[.78,3.65]],M.gr,0,0,0),lat([[0,3.7],[.78,3.7],[.78,4.4],[.9,4.4],[.9,4.7],[.76,4.7],[.76,5.9],[0,5.9]],M.st,0,0,0),lat([[.76,5],[.9,5],[.9,5.12],[.76,5.12]],M.au,0,0,0),lat([[.76,5.8],[.95,5.8],[1.05,6],[1.05,6.5],[.95,6.62],[.68,6.62],[.68,6.4],[.76,6.4]],M.rub,0,0,0),lat([[0,6.3],[.62,6.3],[.62,6.35],[0,6.35]],M.gl,0,0,0));return[g]};
+const O3=()=>NB['OPT-003'](),SG=()=>NB['STG-001'](),CD=()=>NB['OPT-004'](),CM=()=>NB['CAM-001'](),BK=()=>NB['BRK-001'](),WR=()=>NB['WIR-001']();
+drop('OPT-003');
+ob('OPT-001',()=>NB['OPT-001']().slice(0,3));ob('CAM-001',()=>CM().slice(1));ob('STG-001',()=>{const a=SG();return[0,9,10,11,12].map(i=>a[i])});ob('OPT-004',()=>CD().slice(0,5));ob('BRK-001',()=>BK().slice(0,4));ob('FST-001',()=>HOLES.slice(0,4).map(([y,z])=>scw(3.66,y,z,'x')));ob('WIR-001',()=>WR().slice(0,8));
+nd('TUB-L','Binocular Tube (L)','Carries the image from the head to the eyepiece.',['OPT-001','EYE-L'],()=>[eyeT(-1)]);
+nd('TUB-R','Binocular Tube (R)','Carries the image from the head to the eyepiece.',['OPT-001','EYE-R'],()=>[eyeT(1)]);
+nd('EYE-L','Eyepiece Module (L)','Magnifies the intermediate image for the eye.',['TUB-L'],()=>eyeP(-1));
+nd('EYE-R','Eyepiece Module (R)','Magnifies the intermediate image for the eye.',['TUB-R'],()=>eyeP(1));
+nd('OBJ-001','Objective 4×','Low-power objective for locating the specimen.',['OPT-002','STG-002'],()=>[O3()[0]],['4× (planned)','NA / working distance: TBD']);
+nd('OBJ-002','Objective 10×','Medium-power objective.',['OPT-002','STG-002'],()=>[O3()[1]],['10× (planned)','NA / working distance: TBD']);
+nd('OBJ-003','Objective 40×','High-power objective.',['OPT-002','STG-002'],()=>[O3()[2]],['40× (planned)','NA / working distance: TBD']);
+nd('STG-002','Slide Plate & Clips','Holds the slide and slides it in X and Y.',['STG-001','STG-003'],()=>{const a=SG();return[1,2,3,4,5,6].map(i=>a[i])});
+nd('STG-003','Stage Positioning Knob','Drives the slide plate in X and Y.',['STG-002'],()=>{const a=SG();return[7,8].map(i=>a[i])});
+nd('MNT-001','Condenser Mount','Clamps the condenser to the column front.',['OPT-004','FRM-001'],()=>{const a=CD();return[5,6,7].map(i=>a[i])});
+nd('CAM-002','C-mount Adapter','Joins the camera body to the head camera port.',['OPT-001','CAM-001'],()=>[CM()[0]]);
+nd('BRK-002','PCB-002 Standoffs','Space the power board off the column.',['FRM-001','PCB-002'],()=>BK().slice(4,8));
+nd('BRK-003','Battery Cradle','Supports and straps the battery pack.',['FRM-001','PWR-001'],()=>BK().slice(8));
+nd('FST-002','PCB-002 Screws','Clamp the power board onto its standoffs.',['BRK-002','PCB-002'],()=>HOLES.slice(4).map(([y,z])=>scw(3.66,y,z,'x')));
+nd('CLP-001','Cable Clip & Bracket','Guides the camera cable along the arm.',['FRM-001','WIR-001'],()=>{const t=new T.Mesh(new T.TorusGeometry(.42,.08,8,20),M.st);t.position.set(3.5,25,-8.6);t.rotation.y=1.5708;return[box(2,.3,.8,M.st,2.6,24.85,-8.6),t,scw(2.2,25,-8.6,'y',.25)]});
+['Display Cable','Board Link Cable','Battery Cable','LED Cable'].forEach((n,i)=>nd('WIR-00'+(i+2),n,'Carries signals or power between two modules.',['PCB-001'],()=>WR().slice(8*(i+1),8*(i+2))));
+const NM={'BAS-001':'Base Plate','FRM-001':'Main Frame','OPT-001':'Binocular Head Housing','OPT-002':'Objective Turret','OPT-004':'Condenser Housing','STG-001':'Stage Base Plate & Carriage','MEC-001':'Coarse Focus Knobs','MEC-002':'Fine Focus Knobs','BRK-001':'PCB-001 Standoffs','FST-001':'PCB-001 Screws','CAM-001':'Camera Body','WIR-001':'Camera Cable','DSP-001':'OLED Module & Bracket','PWR-001':'Battery Module'};
+const ASMS=['Structural Assembly','Optical Assembly','Mechanical Assembly','Electronics Assembly'];
+const AM={'BAS-001':0,'FRM-001':0,'BRK-001':0,'BRK-002':0,'BRK-003':0,'FST-001':0,'FST-002':0,'CLP-001':0,'OPT-001':1,'TUB-L':1,'TUB-R':1,'EYE-L':1,'EYE-R':1,'OPT-002':1,'OBJ-001':1,'OBJ-002':1,'OBJ-003':1,'OPT-004':1,'ILL-001':1,'CAM-002':1,'STG-001':2,'STG-002':2,'STG-003':2,'MEC-001':2,'MEC-002':2,'MNT-001':2};
+D.forEach(d=>{if(NM[d.id])d.n=NM[d.id];d.s=ASMS[AM[d.id]??3]});
+const L=(a,...b)=>D.find(d=>d.id==a).c.push(...b);L('OPT-002','OBJ-001','OBJ-002','OBJ-003');L('OPT-001','TUB-L','TUB-R','CAM-002');L('STG-001','STG-002','STG-003');L('OPT-004','MNT-001');L('PCB-001','BRK-001','FST-001','WIR-002','WIR-003');
+Object.assign(XP,{'ILL-001':[0,3,0],'OPT-004':[0,6,0],'STG-001':[0,9,0],'STG-002':[0,11,0],'STG-003':[6,9,0],'OBJ-001':[0,15,0],'OBJ-002':[0,17,0],'OBJ-003':[0,19,0],'OPT-002':[0,22,0],'OPT-001':[0,25,0],'TUB-L':[-4,32,5],'TUB-R':[4,32,5],'EYE-L':[-5,38,8],'EYE-R':[5,38,8],'CAM-002':[0,30,0],'CAM-001':[0,35,0],'MNT-001':[0,0,-6],'BRK-001':[4,3,-9],'FST-001':[14,3,-9],'BRK-002':[4,-2,-9],'FST-002':[14,-2,-9],'BRK-003':[-4,0,-9],'CLP-001':[3,2,-9],'WIR-001':[3,6,-13],'WIR-002':[3,5,-12],'WIR-003':[6,4,-12],'WIR-004':[0,-3,-14],'WIR-005':[6,0,-12]});
+const byId=Object.fromEntries(D.map(d=>[d.id,d]));D.forEach(d=>d.c=d.c.filter(x=>byId[x]));
+let exMode='full';const SEQ=[],RANK={};
+const initSeq=()=>{if(SEQ.length)return;SEQ.push(...Object.keys(XP).filter(k=>byId[k]).sort((a,b)=>Math.hypot(...XP[b])-Math.hypot(...XP[a])));SEQ.forEach((k,i)=>RANK[k]=i)};
+const fx=g=>{const k=g.userData.k;if(exMode=='sub')return(sel&&byId[sel].s==byId[k].s)?ex:0;if(exMode=='seq'){initSeq();return Math.min(1,Math.max(0,ex*SEQ.length-(RANK[k]??0)))}return ex};
+function sqLabel(){initSeq();const s=Math.ceil(ex*SEQ.length-1e-6);$('#sq').textContent=exMode=='seq'&&s>0?`Step ${s}/${SEQ.length}: ${byId[SEQ[s-1]].n}`:''}
+function anim(v){const v0=ex,t0=performance.now(),du=2600*Math.abs(v-v0)+1;const st=n=>{const t=Math.min((n-t0)/du,1),e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;ex=v0+(v-v0)*e;$('#ex').value=ex;sqLabel();if(t<1)requestAnimationFrame(st);else if(v)view(null)};requestAnimationFrame(st)}
+function vcUpdate(){const e=cam.matrixWorldInverse.elements;$('#cube').style.transform=`matrix3d(${e[0]},${-e[1]},${e[2]},0,${e[4]},${-e[5]},${e[6]},0,${e[8]},${-e[9]},${e[10]},0,0,0,0,1)`}
+// scene
+const R=new T.WebGLRenderer({canvas:$('#cv'),antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.NoToneMapping;R.shadowMap.enabled=true;
+const S=new T.Scene(),cam=new T.PerspectiveCamera(35,1,1,3000),oc=new T.OrbitControls(cam,R.domElement);oc.enableDamping=true;
+{const es=new T.Scene(),c=document.createElement('canvas');c.width=4;c.height=256;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#9fb4d0');gr.addColorStop(.5,'#3a4658');gr.addColorStop(1,'#10151d');g.fillStyle=gr;g.fillRect(0,0,4,256);
+es.add(new T.Mesh(new T.SphereGeometry(50,32,16),new T.MeshBasicMaterial({map:new T.CanvasTexture(c),side:T.BackSide})));
+[[0,35,20,40,2,25],[-35,12,0,2,20,30],[35,8,-15,2,14,30]].forEach(([x,y,z,w,h,d])=>{const m=new T.MeshBasicMaterial();m.color.setScalar(5);const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);es.add(o)});
+S.environment=new T.PMREMGenerator(R).fromScene(es,.02).texture}
+const kl=new T.DirectionalLight(0xffffff,1.1);kl.position.set(30,50,40);kl.castShadow=true;kl.shadow.bias=-.0004;kl.shadow.normalBias=.03;kl.shadow.mapSize.set(2048,2048);Object.assign(kl.shadow.camera,{left:-30,right:30,top:40,bottom:-20,far:150});S.add(kl,new T.HemisphereLight(0x8fb4ff,0x101820,.35));
+const gd=new T.GridHelper(60,30,0x555a63,0x3a3e45);gd.position.y=-.02;S.add(gd);
+const sh=new T.Mesh(new T.PlaneGeometry(60,60),new T.ShadowMaterial({opacity:.35}));sh.rotation.x=-Math.PI/2;sh.receiveShadow=true;S.add(sh);
+// components
+const G={};D.forEach(d=>{const g=new T.Group();d.b().forEach(m=>g.add(m));g.updateMatrixWorld(true);const c=new T.Box3().setFromObject(g).getCenter(new T.Vector3());g.children.forEach(m=>m.position.sub(c));g.position.copy(c);
+g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.userData.id=d.id}});
+g.userData={k:d.id,home:c.clone(),dir:new T.Vector3(...(XP[d.id]||[0,0,0])),det:false,an:null};S.add(g);G[d.id]=g});
+const EM=new T.LineBasicMaterial({color:0x0b0c0e});
+Object.values(G).forEach(g=>{const ms=[];g.traverse(o=>{if(o.isMesh&&o.geometry.type!='TubeGeometry'&&o.geometry.type!='PlaneGeometry')ms.push(o)});ms.forEach(o=>o.add(new T.LineSegments(new T.EdgesGeometry(o.geometry,28),EM)))});
+const axs=new T.AxesHelper(8);axs.position.set(-12,0,14);S.add(axs);
+const tc=new T.TransformControls(cam,R.domElement);tc.setSize(.8);S.add(tc);tc.addEventListener('dragging-changed',e=>oc.enabled=!e.value);
+const bh=new T.BoxHelper(new T.Object3D(),0x46d0e8);tc.addEventListener('mouseUp',()=>{const g=tc.object;if(g&&g.userData.det&&g.position.distanceTo(g.userData.home)<1.5)reattach(g.userData.k)});S.add(bh);
+let sel=null,iso=false,tw=null,ex=0;
+// camera
+const V={front:[0,.12,1],rear:[0,.12,-1],left:[-1,.12,0],right:[1,.12,0],top:[0,1,.001],bottom:[0,-1,.001],iso:[1,.75,1.1]};
+function bounds(ids){const b=new T.Box3();(ids||Object.keys(G)).forEach(k=>G[k].visible&&b.expandByObject(G[k]));return b}
+function view(n,ids){const b=bounds(ids),c=b.getCenter(new T.Vector3()),r=b.getSize(new T.Vector3()).length()/2;let dist=r/Math.sin(cam.fov*Math.PI/360)*.88;if(cam.aspect<1)dist/=cam.aspect;
+const dv=n?new T.Vector3(...V[n]):cam.position.clone().sub(oc.target);tw={t:0,p0:cam.position.clone(),t0:oc.target.clone(),p:c.clone().addScaledVector(dv.normalize(),dist),tg:c}}
+oc.addEventListener('start',()=>tw=null);
+// selection UI
+const groups=[...new Set(D.map(d=>d.s))];
+$('#tree').innerHTML=groups.map(s=>`<h3>${s}</h3>`+D.filter(d=>d.s==s).map(d=>`<button data-id="${d.id}"><em></em>${d.n.replace(' (PCB-001)','')}<i>${d.id}</i></button>`).join('')).join('');
+const chip=id=>`<button data-go="${id}">${byId[id].n.replace(' (PCB-001)','')}</button>`;
+function panel(){const P=$('#info');document.querySelectorAll('#tree button').forEach(b=>{const g=G[b.dataset.id];b.classList.toggle('on',b.dataset.id==sel);b.classList.toggle('dt',g.userData.det)});
+if(!sel){const z=bounds().getSize(new T.Vector3());P.innerHTML=`<div class=hd><h2>Properties</h2></div><div class=kv><span>Name</span>CYTO-VISION Microscope</div><div class=kv><span>Height</span>≈ ${Math.round(z.y*10/5)*5} mm (provisional)</div><div class=kv><span>Weight</span>≈ 2.8 kg (est.)</div><div class=kv><span>Power</span>12 V DC (est.)</div><div class=kv><span>Parts</span>${D.length} selectable components</div><div class=kv><span>Detached</span>${D.filter(d=>G[d.id].userData.det).length}</div><div class=acts><button data-a=all>Reattach all</button></div><p class=note>Click any part in the viewport or the list. Values marked est. or TBD are provisional placeholders, not final specifications.</p>`;return}
+const d=byId[sel],det=G[sel].userData.det;
+P.innerHTML=`<div class=hd><h2>${d.n}</h2><span class=tag>${d.id}</span><span class=tag>${d.s}</span><span class="tag ${det?'warn':''}">${det?'Detached':'Attached'}</span></div>
+<div class=acts>${det?'<button data-a=move>Move</button><button data-a=rot>Rotate</button><button data-a=re class=pri>Reattach</button>':'<button data-a=det class=pri>Detach</button>'}<button data-a=insp>${iso?'Show all':'Inspect'}</button></div>
+<h4>Function</h4><p>${d.f}</p><h4>Working principle</h4><p>${d.w}</p><h4>Technical description</h4><p>${d.d}</p>
+<h4>Connections</h4><div class=chips>${d.c.map(chip).join('')}</div><h4>Inputs</h4><p>${d.i}</p><h4>Outputs</h4><p>${d.o}</p>
+<h4>Specifications (provisional)</h4><ul>${d.sp.map(x=>`<li>${x}</li>`).join('')}</ul><h4>Related components</h4><div class=chips>${D.filter(x=>x.s==d.s&&x.id!=sel).map(x=>chip(x.id)).join('')||'—'}</div>`}
+function vis(){Object.keys(G).forEach(k=>G[k].visible=!iso||k==sel)}
+function select(id){sel=id;if(iso)vis();id&&G[id].userData.det?tc.attach(G[id]):tc.detach();panel()}
+function act(a){const g=G[sel];
+if(a=='det'){g.userData.det=true;tc.attach(g);tc.setMode('translate')}
+if(a=='move')tc.setMode('translate');if(a=='rot')tc.setMode('rotate');
+if(a=='re')reattach(sel);
+if(a=='all')Object.keys(G).forEach(reattach);
+if(a=='insp'){iso=!iso;vis();iso?view(null,[sel]):view('iso')}
+panel()}
+function reattach(k){const g=G[k];if(!g.userData.det)return;if(tc.object==g)tc.detach();g.userData.an={t:0,p:g.position.clone(),q:g.quaternion.clone()}}
+$('#tree').onclick=e=>{const b=e.target.closest('button');b&&select(b.dataset.id)};
+$('#info').onclick=e=>{const b=e.target.closest('button');if(!b)return;b.dataset.go?select(b.dataset.go):act(b.dataset.a)};
+$('#bar').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='showall'){iso=false;vis();panel();view('iso')}else if(b.dataset.v=='fit')view(null);else if(b.dataset.v=='reset'){oc.reset?.();view('iso')}else if(b.dataset.v)view(b.dataset.v)};
+$('#ex').oninput=e=>ex=+e.target.value;$('#ex').onchange=()=>{if(exMode!='seq')view(null)};$('#ex').addEventListener('input',sqLabel);
+$('#exm').onchange=e=>{exMode=e.target.value;sqLabel()};$('#exa').onclick=()=>anim(1);$('#rea').onclick=()=>anim(0);
+$('#ortho').onclick=e=>{const o=cam.fov<20;cam.fov=o?35:8;cam.updateProjectionMatrix();e.target.textContent=o?'Orthographic':'Perspective';view(null)};
+$('#vc').onclick=e=>{const v=e.target.dataset.v;v&&view(v)};
+$('#tree').innerHTML='<details open><summary>CYTO-VISION ASSEMBLY</summary>'+ASMS.map(a=>`<details open><summary>${a}</summary>${D.filter(d=>d.s==a).map(d=>`<button data-id="${d.id}"><em></em>${d.n}<i>${d.id}</i></button>`).join('')}</details>`).join('')+'</details>';
+addEventListener('keydown',e=>{if(e.target.tagName=='INPUT')return;const k=e.key.toLowerCase();if(k=='w'&&sel&&G[sel].userData.det)tc.setMode('translate');if(k=='e'&&sel&&G[sel].userData.det)tc.setMode('rotate');if(k=='escape')select(null)});
+// picking
+const ray=new T.Raycaster(),pt=new T.Vector2();let dn=null;
+function pick(e){const r=R.domElement.getBoundingClientRect();pt.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(pt,cam);
+const h=ray.intersectObjects(Object.values(G).filter(g=>g.visible),true).find(x=>x.object.userData.id);return h&&h.object.userData.id}
+R.domElement.addEventListener('pointerdown',e=>dn=[e.clientX,e.clientY]);
+R.domElement.addEventListener('pointerup',e=>{if(!dn||tc.axis||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>5)return;select(pick(e)||null)});
+R.domElement.addEventListener('pointermove',e=>{R.domElement.style.cursor=!e.buttons&&pick(e)?'pointer':''});
+// loop
+const q0=new T.Quaternion(),lbl=$('#lbl'),vp=$('#vp');let last=performance.now();
+function size(){const w=vp.clientWidth,h=vp.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+new ResizeObserver(size).observe(vp);size();
+function tick(now){const dt=Math.min((now-last)/1e3,.1);last=now;
+if(tw){tw.t+=dt/.6;const e=1-Math.pow(1-Math.min(tw.t,1),3);cam.position.lerpVectors(tw.p0,tw.p,e);oc.target.lerpVectors(tw.t0,tw.tg,e);if(tw.t>=1)tw=null}
+Object.values(G).forEach(g=>{const u=g.userData,off=u.dir.clone().multiplyScalar(fx(g)).add(u.home);
+if(u.an){u.an.t+=dt/.7;const e=1-Math.pow(1-Math.min(u.an.t,1),3);g.position.lerpVectors(u.an.p,off,e);g.quaternion.slerpQuaternions(u.an.q,q0,e);if(u.an.t>=1){u.an=null;u.det=false;panel()}}
+else if(!u.det)g.position.copy(off)});
+oc.update();
+if(sel&&G[sel].visible){const g=G[sel];bh.visible=true;bh.setFromObject(g);const b=new T.Box3().setFromObject(g),s=b.getSize(new T.Vector3()).multiplyScalar(10),c=b.getCenter(new T.Vector3());c.y=b.max.y;c.project(cam);
+if(c.z<1){lbl.style.display='block';lbl.style.left=(c.x+1)/2*vp.clientWidth+'px';lbl.style.top=(1-c.y)/2*vp.clientHeight+'px';lbl.textContent=`${sel} · ≈ ${[s.x,s.y,s.z].map(v=>Math.round(v/5)*5).join(' × ')} mm`}else lbl.style.display='none'}
+else{bh.visible=false;lbl.style.display='none'}
+R.render(S,cam);vcUpdate();requestAnimationFrame(tick)}
+cam.position.set(45,40,50);oc.target.set(0,16,-1.5);view('iso');panel();requestAnimationFrame(tick);
+</script><script>(()=>{try{
+const t=document.getElementById('tree'),inf=document.getElementById('info'),w=document.createElement('div');w.className='srch';const A=['All','Structural','Optical','Mechanical','Electronics'];
+w.innerHTML='<input type="search" id="q" placeholder="Search name or ID, e.g. OPT-002" aria-label="Search components"><div class="chips2" id="asmchips">'+A.map((a,i)=>`<span role="button" tabindex="0" data-a="${i?a+' Assembly':''}" class="${i?'':'on2'}">${a}</span>`).join('')+'</div><div class="mdl"><span>Other assemblies:</span><div class="chips2" id="mdchips"><span role="button" tabindex="0" data-m="dim" class="on2">Dim</span><span role="button" tabindex="0" data-m="hide">Hide</span></div></div><p id="asmnote"></p><p id="none" hidden>No components match.</p>';
+t.insertBefore(w,t.firstChild);w.addEventListener('click',e=>e.stopPropagation());let asm='',mode='dim';
+/* Dimming uses per-mesh cloned materials so the CAD's shared materials are never altered; originals are restored on reset */
+const dim=(g,on)=>g.traverse(o=>{if(!o.isMesh)return;if(on){if(o.userData.om)return;o.userData.om=o.material;o.userData.cs=o.castShadow;const cl=m=>{const c=m.clone();c.transparent=true;c.opacity=.07;c.depthWrite=false;return c};o.material=Array.isArray(o.material)?o.material.map(cl):cl(o.material);o.castShadow=false}else if(o.userData.om){const c=o.material;(Array.isArray(c)?c:[c]).forEach(m=>m.dispose());o.material=o.userData.om;o.castShadow=o.userData.cs;o.userData.om=null}});
+const ap=()=>{const q=w.querySelector('#q').value.trim().toLowerCase();let n=0;t.querySelectorAll('button[data-id]').forEach(b=>{const d=D.find(x=>x.id===b.dataset.id),ok=(!asm||d.s===asm)&&(!q||(d.id+' '+d.n).toLowerCase().includes(q));b.style.display=ok?'':'none';ok&&n++});
+ if(q||asm)t.querySelectorAll('details').forEach(x=>x.open=true);w.querySelector('#none').hidden=n>0;
+ D.forEach(d=>{const inA=!asm||d.s===asm;G[d.id].visible=inA||mode==='dim';dim(G[d.id],!inA&&mode==='dim')});
+ w.querySelector('#asmnote').textContent=asm?asm+': '+D.filter(d=>d.s===asm).map(d=>d.id).join(', ')+' (from the CAD data; other assemblies '+(mode==='dim'?'dimmed':'hidden')+')':''};
+const setA=a=>{asm=a;w.querySelectorAll('#asmchips span').forEach(b=>b.classList.toggle('on2',b.dataset.a===a));ap()};
+const setM=m=>{mode=m;w.querySelectorAll('#mdchips span').forEach(b=>b.classList.toggle('on2',b.dataset.m===m));ap()};
+const key=(el,f)=>{el.addEventListener('click',f);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}})};
+w.querySelector('#q').addEventListener('input',ap);w.querySelectorAll('#asmchips span').forEach(b=>key(b,()=>setA(b.dataset.a)));w.querySelectorAll('#mdchips span').forEach(b=>key(b,()=>setM(b.dataset.m)));
+document.getElementById('showall').addEventListener('click',()=>setTimeout(()=>setA(''),0));
+/* violet studio backdrop for the 3D scene */
+{const c=document.createElement('canvas');c.width=512;c.height=512;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,512);gr.addColorStop(0,'#17123a');gr.addColorStop(.6,'#0b0a1d');gr.addColorStop(1,'#080811');g.fillStyle=gr;g.fillRect(0,0,512,512);const rg=(x,y,r,col)=>{const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,col);q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(0,0,512,512)};rg(400,90,300,'rgba(113,59,255,.34)');rg(60,470,260,'rgba(216,92,255,.16)');rg(256,330,200,'rgba(67,217,233,.05)');const tx=new THREE.CanvasTexture(c);tx.encoding=THREE.sRGBEncoding;S.background=tx;gd.material.transparent=true;gd.material.opacity=.45}
+/* mobile: collapsible component list and part-details panel */
+const main=document.querySelector('main'),mk=(el,label)=>{const b=document.createElement('button');b.className='mtog';b.type='button';b.setAttribute('aria-expanded','false');b.innerHTML='<span>'+label+'</span><b>show</b>';main.insertBefore(b,el);el.classList.add('cl');
+ const set=o=>{el.classList.toggle('cl',!o);b.setAttribute('aria-expanded',String(o));b.lastChild.textContent=o?'hide':'show'};b.onclick=()=>set(el.classList.contains('cl'));return set};
+const setT=mk(t,'Components and search'),setI=mk(inf,'Part details');
+new MutationObserver(()=>{if(matchMedia('(max-width:1100px)').matches&&sel)setI(true)}).observe(inf,{childList:true});
+window.__cv={setA,setM,count:D.length,assemblies:[...new Set(D.map(d=>d.s))],select:id=>select(id)};
+}catch(e){console.warn('site bridge',e)}})()</script></body></html>

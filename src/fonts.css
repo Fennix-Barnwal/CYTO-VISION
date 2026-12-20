@@ -1,0 +1,8 @@
+/* Phase 5 type system. Latin subsets only, served from the installed @fontsource packages (no external font URLs). */
+@font-face{font-family:'Syne';font-style:normal;font-weight:400 800;font-display:swap;src:url('../node_modules/@fontsource-variable/syne/files/syne-latin-wght-normal.woff2') format('woff2')}
+@font-face{font-family:'Manrope';font-style:normal;font-weight:200 800;font-display:swap;src:url('../node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2') format('woff2')}
+@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:400;font-display:swap;src:url('../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2') format('woff2')}
+@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:500;font-display:swap;src:url('../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2') format('woff2')}
+/* Static Syne cuts used only for outlined (stroked) type: variable-font overlapping contours show as stray lines under a stroke. */
+@font-face{font-family:'Syne Outline';font-style:normal;font-weight:600;font-display:swap;src:url('../node_modules/@fontsource/syne/files/syne-latin-600-normal.woff2') format('woff2')}
+@font-face{font-family:'Syne Outline';font-style:normal;font-weight:700;font-display:swap;src:url('../node_modules/@fontsource/syne/files/syne-latin-700-normal.woff2') format('woff2')}
