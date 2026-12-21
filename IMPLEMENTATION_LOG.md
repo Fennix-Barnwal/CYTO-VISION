@@ -95,3 +95,34 @@ Scripted interaction audit (Playwright/Chromium) of scroll reveals, reload behav
 
 ## Findings that were not bugs
 - CAD reattach appeared stuck: the CAD advances its animation per frame; under software rendering (about 1 fps) it needs about 28 s to finish. Reattach completes correctly. Code is identical to Phase 3.
+
+---
+# Consolidated Final Improvement & Completion Pass
+
+## Scope & Goals
+Worked directly on the existing CYTO-VISION codebase while preserving the Phase 5 visual identity, Syne/Manrope/IBM Plex Mono typography, palette, all seven computer vision stages, the Analysis Console, both microscopy calculators, all 36 CAD components and controls, navigation, and references.
+
+## What changed
+- **Unified initiative framing (phase-based milestone presentation removed):**
+  - Removed `01..07` milestone numbers (`.ln`) and `"Planned for a later stage."` copy from `src/components/Status.jsx` and updated `.ledger li` grid rules in `src/styles.css`.
+  - Added a 3-column `.arch` overview in `src/components/Status.jsx` (`Problem & focus`, `Acquisition hardware`, `Vision & AI role`) above the seven-row `Status` ledger (`Developed`, `Simulated`, `Under development`, `Proposed`).
+  - Updated `src/sections.js`, `src/components/Hero.jsx`, `src/components/Vision.jsx`, `src/components/Instrument.jsx`, `src/App.jsx` footer, and `index.html` to foreground AI microscopic image analysis as the central focus supported by custom optical acquisition hardware.
+  - Removed the hidden `"Part 2 of the build"` tab from `public/cad/index.html`.
+- **Desktop scrolling improvements (`src/lib/motion.js`, `src/App.jsx`, `src/styles.css`):**
+  - Added shared Lenis helpers (`setLenis`, `getLenis`, `stopLenis`, `startLenis`, `scrollToTarget`) in `src/lib/motion.js`, resolving GSAP `.pin-spacer` parents so anchor navigation to pinned sections (such as `#microbial`) always lands accurately from above or below.
+  - Imported `lenis/dist/lenis.css`, tuned `Lenis({ lerp: 0.16, wheelMultiplier: 1, smoothWheel: true })`, refreshed `ScrollTrigger` after `document.fonts?.ready`, wrapped GSAP triggers in `gsap.context()`, and replaced Lenis's unsupported `anchors: true` option with a delegated `a[href^="#"]` smooth-scroll handler (also focusing `#main` for `.skip`).
+  - Replaced static `data-lenis-prevent` on `.bright` (`Microscopy.jsx`) and `.wtab` (`Software.jsx`) with boundary-aware `virtualScroll` logic so mouse-wheel scrolling scrolls the page unless the internal box actually overflows and has remaining scroll room.
+  - Shortened oversized pinned/sticky spans (`Hero` `270vh → 210vh`, `Microscopy` `560vh → 380vh`, `Instrument` `420vh → 320vh`) and set `Microbial` horizontal scrub from `0.7` to `true` to prevent double-smoothing lag with Lenis.
+  - Refreshed `ScrollTrigger` cleanly on pin-breakpoint resizes in `Microscopy.jsx` and `Instrument.jsx`.
+- **Modal, accessibility, performance, and CAD polish:**
+  - Portaled specimen `Dossier` (`src/components/Microbial.jsx`) to `document.body` (fixing `#main.inert = true` previously making the modal itself inert and focus-locked) and replaced Framer Motion WAAPI `clipPath` exits on both `.dossier` (`Microbial.jsx`) and `#index` (`Nav.jsx`) with deterministic CSS closing transitions so pressing `Escape` or clicking close mid-open never stalls unmounting or focus restoration.
+  - Paused the Hero Three.js `requestAnimationFrame` loop (`src/components/Hero.jsx`) when `<4%` visible (`IntersectionObserver`) or while `html.lock` is active (`MutationObserver`), and cached zoom/scale DOM writes.
+  - Added `.pre.gone { pointer-events: none }`, short-viewport overflow safety on `.bleft`/`.iside`, `overscroll-behavior: contain` on `.bright`, and fluid `.vbox` sizing in `src/styles.css`.
+  - Kept `<canvas>` mounted across Vision stage changes and replaced per-pixel `Array.find` with `Map` lookup in `src/components/Vision.jsx`; added `Home`/`End`/arrow keyboard navigation across tabs in `Vision.jsx` and `Software.jsx`.
+  - Fixed a 1-frame CAD explode snap on chapter transitions (`apply(k, true)`) and handled `cv-cad-escape` postMessages from the CAD iframe in `Instrument.jsx`.
+  - Updated `public/cad/index.html`: on-demand `wake()` rendering loop (pauses when idle), single-row scrollable mobile toolbar (`flex-nowrap` under `1100px`), standalone WebGL-unavailable fallback (`.nofb`) with all 36 components still browsable, `prefers-reduced-motion` instant snaps, `iso` mode respect in assembly filtering, and parent `Escape` forwarding when no part is selected.
+
+## Bugs found and fixed during final verification
+- **Dossier and Index modal exit hang mid-transition:** Under software rendering, pressing `Escape` while Framer Motion's modal enter animation was still active left `.dossier` or `#index` mounted and `#main` `inert`. Portaling `.dossier` to `document.body` and switching `.dossier` and `#index` close transitions to deterministic CSS `.closing` state + timers resolved both cleanly.
+- **Test harness timing/selector adjustments in verification script:** Replaced offscreen `.skip` pointer click with `.focus()` + `Enter`, triggered `Home`/`ArrowRight`/`End` after activating `#vtab0`, tested desktop wheel scroll for CAD chapter sync, and used `#mdchips span[data-m="hide"]` / `#info button[data-a="insp"]` / `#exm` selectors matching the CAD UI.
+

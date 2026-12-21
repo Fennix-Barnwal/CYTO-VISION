@@ -28,7 +28,10 @@ h1,h2,h3,h4{font-family:var(--h);margin:0;font-weight:500;letter-spacing:-.04em;
 .rail a:hover .rt,.rail a.on .rt{width:26px;background:var(--cy);opacity:1}
 .rail em{position:absolute;left:62px;font:11px var(--m);font-style:normal;color:var(--tx);background:rgba(8,8,17,.85);padding:3px 9px;border-radius:4px;white-space:nowrap;opacity:0;transform:translateX(-6px);transition:all .3s;pointer-events:none}
 .rail a:hover em,.rail a:focus-visible em{opacity:1;transform:none}
-.indexv{position:fixed;inset:0;z-index:115;background:#0a0818;display:flex;align-items:center;padding:90px max(24px,6vw) 40px;overflow:auto}
+.indexv{position:fixed;inset:0;z-index:115;background:#0a0818;display:flex;align-items:center;padding:90px max(24px,6vw) 40px;overflow:auto;animation:ixIn .5s cubic-bezier(.7,0,.2,1) both;transition:opacity .32s var(--ez),clip-path .38s cubic-bezier(.7,0,.2,1)}
+.indexv.closing{opacity:0;clip-path:circle(0% at calc(100% - 52px) 36px);pointer-events:none}
+@keyframes ixIn{from{opacity:0;clip-path:circle(0% at calc(100% - 52px) 36px)}to{opacity:1;clip-path:circle(160% at calc(100% - 52px) 36px)}}
+@media(prefers-reduced-motion:reduce){.indexv{animation:none;transition:none}}
 .indexv ol{list-style:none;margin:0;padding:0;width:100%;max-width:1200px;margin-inline:auto}
 .indexv a{display:grid;grid-template-columns:50px 1fr auto;gap:0 18px;align-items:baseline;text-decoration:none;padding:14px 0;border-bottom:1px solid var(--ln);color:#8f8ba8;transition:color .3s,padding .4s var(--ez)}
 .indexv a b{font:500 clamp(30px,6.2vw,86px)/1 var(--h);letter-spacing:-.045em}.indexv a small{grid-column:2;color:var(--mu);font-size:14px}.indexv a u{grid-row:1;grid-column:3;text-decoration:none;color:var(--cy)}
