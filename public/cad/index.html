@@ -66,10 +66,11 @@ html,body{font-family:Manrope,system-ui,sans-serif;background:#080811;letter-spa
 .mtog{display:none}
 @media(max-width:1100px){#app,html,body{height:100%}main{display:flex!important;flex-direction:column;min-height:0;overflow:hidden}#vp{order:0;flex:1 1 auto;min-height:200px;height:auto}.mtog:nth-of-type(1){order:1}#tree{order:2}.mtog:nth-of-type(2){order:3}#info{order:4}
  .mtog{display:flex;justify-content:space-between;align-items:center;width:100%;background:#100F20;border:0;border-top:1px solid #2a2745;color:#F5F3FF;font:600 13px Manrope,sans-serif;padding:12px 14px;cursor:pointer}.mtog b{font:11px "IBM Plex Mono",monospace;color:#43D9E9;font-weight:500}
- #tree.cl,#info.cl{display:none}#tree,#info{max-height:46vh}#bar{bottom:8px;gap:3px;padding:5px;max-width:calc(100% - 16px)}#bar button,#bar select{font-size:11px;padding:3px 8px}#hint{display:none}#vc{transform:scale(.8);transform-origin:top right}}
+ #tree.cl,#info.cl{display:none}#tree,#info{max-height:46vh}#bar{bottom:8px;gap:4px;padding:5px 8px;max-width:calc(100% - 16px);flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}#bar::-webkit-scrollbar{display:none}#bar button,#bar select,#bar label{flex:0 0 auto;white-space:nowrap;font-size:11px;padding:3px 8px}#hint{display:none}#vc{transform:scale(.8);transform-origin:top right}}
+.nofb{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:#AAA7BE;font:13px/1.6 Manrope,system-ui,sans-serif;max-width:46ch;margin:auto}
 .f:focus-visible,#bar button:focus-visible,#bar select:focus-visible,.acts button:focus-visible,#tree button:focus-visible,.chips button:focus-visible,.chips2 span:focus-visible,.mtog:focus-visible{outline:2px solid #43D9E9;outline-offset:2px}#bar button:active,.acts button:active,.chips button:active,.chips2 span:active{transform:scale(.97)}#bar button,.acts button,.chips button,.chips2 span{transition:border-color .35s cubic-bezier(.2,.8,.2,1),background .35s,transform .15s}</style></head><body><div id="app">
-<header><b>CYTO-VISION</b><span>See Beyond the Visible · Intelligent Microscopy &amp; AI Analysis</span>
-<div class="tabs"><button class="on">CAD Engineering</button><button disabled title="Part 2 of the build">AI Laboratory</button></div></header>
+<header><b>CYTO-VISION</b><span>See What the Eye Cannot · Intelligent Microscopy &amp; AI Analysis</span>
+<div class="tabs"><button class="on">CAD Engineering</button></div></header>
 <main><aside id="tree" aria-label="Components"></aside>
 <div id="vp"><canvas id="cv" tabindex="0" aria-label="3D microscope viewport"></canvas><div id="lbl"></div><div id="vc"><div id="cube"><div class="f" data-v="front" style="transform:translateZ(28px)">Front</div><div class="f" data-v="rear" style="transform:rotateY(180deg) translateZ(28px)">Rear</div><div class="f" data-v="right" style="transform:rotateY(90deg) translateZ(28px)">Right</div><div class="f" data-v="left" style="transform:rotateY(-90deg) translateZ(28px)">Left</div><div class="f" data-v="top" style="transform:rotateX(90deg) translateZ(28px)">Top</div><div class="f" data-v="bottom" style="transform:rotateX(-90deg) translateZ(28px)">Bottom</div></div></div>
 <div id="hint">Drag: orbit · Wheel: zoom · Right-drag: pan<br>Click a part · W move · E rotate · Esc deselect<br>Grid: 20 mm · dimensions provisional</div>
@@ -196,12 +197,13 @@ let exMode='full';const SEQ=[],RANK={};
 const initSeq=()=>{if(SEQ.length)return;SEQ.push(...Object.keys(XP).filter(k=>byId[k]).sort((a,b)=>Math.hypot(...XP[b])-Math.hypot(...XP[a])));SEQ.forEach((k,i)=>RANK[k]=i)};
 const fx=g=>{const k=g.userData.k;if(exMode=='sub')return(sel&&byId[sel].s==byId[k].s)?ex:0;if(exMode=='seq'){initSeq();return Math.min(1,Math.max(0,ex*SEQ.length-(RANK[k]??0)))}return ex};
 function sqLabel(){initSeq();const s=Math.ceil(ex*SEQ.length-1e-6);$('#sq').textContent=exMode=='seq'&&s>0?`Step ${s}/${SEQ.length}: ${byId[SEQ[s-1]].n}`:''}
-function anim(v){const v0=ex,t0=performance.now(),du=2600*Math.abs(v-v0)+1;const st=n=>{const t=Math.min((n-t0)/du,1),e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;ex=v0+(v-v0)*e;$('#ex').value=ex;sqLabel();if(t<1)requestAnimationFrame(st);else if(v)view(null)};requestAnimationFrame(st)}
+const REDUCE=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function anim(v){if(REDUCE){ex=v;$('#ex').value=ex;sqLabel();if(v)view(null);wake(600);return}isAnim=true;wake(2800);const v0=ex,t0=performance.now(),du=2600*Math.abs(v-v0)+1;const st=n=>{const t=Math.min((n-t0)/du,1),e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;ex=v0+(v-v0)*e;$('#ex').value=ex;sqLabel();if(t<1)requestAnimationFrame(st);else{isAnim=false;if(v)view(null);wake(1200)}};requestAnimationFrame(st)}
 function vcUpdate(){const e=cam.matrixWorldInverse.elements;$('#cube').style.transform=`matrix3d(${e[0]},${-e[1]},${e[2]},0,${e[4]},${-e[5]},${e[6]},0,${e[8]},${-e[9]},${e[10]},0,0,0,0,1)`}
 // scene
-const R=new T.WebGLRenderer({canvas:$('#cv'),antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.NoToneMapping;R.shadowMap.enabled=true;
-const S=new T.Scene(),cam=new T.PerspectiveCamera(35,1,1,3000),oc=new T.OrbitControls(cam,R.domElement);oc.enableDamping=true;
-{const es=new T.Scene(),c=document.createElement('canvas');c.width=4;c.height=256;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#9fb4d0');gr.addColorStop(.5,'#3a4658');gr.addColorStop(1,'#10151d');g.fillStyle=gr;g.fillRect(0,0,4,256);
+let R=null;try{R=new T.WebGLRenderer({canvas:$('#cv'),antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.NoToneMapping;R.shadowMap.enabled=true}catch(e){R=null}
+const S=new T.Scene(),cam=new T.PerspectiveCamera(35,1,1,3000),oc=R?new T.OrbitControls(cam,R.domElement):{enabled:true,target:new T.Vector3(),update:()=>{},reset:()=>{},addEventListener:()=>{}};if(R)oc.enableDamping=true;
+if(R){const es=new T.Scene(),c=document.createElement('canvas');c.width=4;c.height=256;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#9fb4d0');gr.addColorStop(.5,'#3a4658');gr.addColorStop(1,'#10151d');g.fillStyle=gr;g.fillRect(0,0,4,256);
 es.add(new T.Mesh(new T.SphereGeometry(50,32,16),new T.MeshBasicMaterial({map:new T.CanvasTexture(c),side:T.BackSide})));
 [[0,35,20,40,2,25],[-35,12,0,2,20,30],[35,8,-15,2,14,30]].forEach(([x,y,z,w,h,d])=>{const m=new T.MeshBasicMaterial();m.color.setScalar(5);const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);es.add(o)});
 S.environment=new T.PMREMGenerator(R).fromScene(es,.02).texture}
@@ -215,15 +217,16 @@ g.userData={k:d.id,home:c.clone(),dir:new T.Vector3(...(XP[d.id]||[0,0,0])),det:
 const EM=new T.LineBasicMaterial({color:0x0b0c0e});
 Object.values(G).forEach(g=>{const ms=[];g.traverse(o=>{if(o.isMesh&&o.geometry.type!='TubeGeometry'&&o.geometry.type!='PlaneGeometry')ms.push(o)});ms.forEach(o=>o.add(new T.LineSegments(new T.EdgesGeometry(o.geometry,28),EM)))});
 const axs=new T.AxesHelper(8);axs.position.set(-12,0,14);S.add(axs);
-const tc=new T.TransformControls(cam,R.domElement);tc.setSize(.8);S.add(tc);tc.addEventListener('dragging-changed',e=>oc.enabled=!e.value);
-const bh=new T.BoxHelper(new T.Object3D(),0x46d0e8);tc.addEventListener('mouseUp',()=>{const g=tc.object;if(g&&g.userData.det&&g.position.distanceTo(g.userData.home)<1.5)reattach(g.userData.k)});S.add(bh);
+const tc=R?new T.TransformControls(cam,R.domElement):{object:null,axis:null,setSize:()=>{},attach:()=>{},detach:()=>{},setMode:()=>{},addEventListener:()=>{}};if(R){tc.setSize(.8);S.add(tc);tc.addEventListener('dragging-changed',e=>oc.enabled=!e.value);
+tc.addEventListener('mouseUp',()=>{const g=tc.object;if(g&&g.userData.det&&g.position.distanceTo(g.userData.home)<1.5)reattach(g.userData.k)})}
+const bh=new T.BoxHelper(new T.Object3D(),0x46d0e8);S.add(bh);
 let sel=null,iso=false,tw=null,ex=0;
 // camera
 const V={front:[0,.12,1],rear:[0,.12,-1],left:[-1,.12,0],right:[1,.12,0],top:[0,1,.001],bottom:[0,-1,.001],iso:[1,.75,1.1]};
 function bounds(ids){const b=new T.Box3();(ids||Object.keys(G)).forEach(k=>G[k].visible&&b.expandByObject(G[k]));return b}
 function view(n,ids){const b=bounds(ids),c=b.getCenter(new T.Vector3()),r=b.getSize(new T.Vector3()).length()/2;let dist=r/Math.sin(cam.fov*Math.PI/360)*.88;if(cam.aspect<1)dist/=cam.aspect;
-const dv=n?new T.Vector3(...V[n]):cam.position.clone().sub(oc.target);tw={t:0,p0:cam.position.clone(),t0:oc.target.clone(),p:c.clone().addScaledVector(dv.normalize(),dist),tg:c}}
-oc.addEventListener('start',()=>tw=null);
+const dv=n?new T.Vector3(...V[n]):cam.position.clone().sub(oc.target);const p=c.clone().addScaledVector(dv.normalize(),dist);if(REDUCE){cam.position.copy(p);oc.target.copy(c);tw=null;wake(200)}else{tw={t:0,p0:cam.position.clone(),t0:oc.target.clone(),p,tg:c};wake(900)}}
+oc.addEventListener('start',()=>{tw=null;wake(1200)});oc.addEventListener('change',()=>wake(400));
 // selection UI
 const groups=[...new Set(D.map(d=>d.s))];
 $('#tree').innerHTML=groups.map(s=>`<h3>${s}</h3>`+D.filter(d=>d.s==s).map(d=>`<button data-id="${d.id}"><em></em>${d.n.replace(' (PCB-001)','')}<i>${d.id}</i></button>`).join('')).join('');
@@ -245,7 +248,7 @@ if(a=='re')reattach(sel);
 if(a=='all')Object.keys(G).forEach(reattach);
 if(a=='insp'){iso=!iso;vis();iso?view(null,[sel]):view('iso')}
 panel()}
-function reattach(k){const g=G[k];if(!g.userData.det)return;if(tc.object==g)tc.detach();g.userData.an={t:0,p:g.position.clone(),q:g.quaternion.clone()}}
+function reattach(k){const g=G[k];if(!g.userData.det)return;if(tc.object==g)tc.detach();if(!R){g.userData.det=false;panel();return}g.userData.an={t:0,p:g.position.clone(),q:g.quaternion.clone()}}
 $('#tree').onclick=e=>{const b=e.target.closest('button');b&&select(b.dataset.id)};
 $('#info').onclick=e=>{const b=e.target.closest('button');if(!b)return;b.dataset.go?select(b.dataset.go):act(b.dataset.a)};
 $('#bar').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='showall'){iso=false;vis();panel();view('iso')}else if(b.dataset.v=='fit')view(null);else if(b.dataset.v=='reset'){oc.reset?.();view('iso')}else if(b.dataset.v)view(b.dataset.v)};
@@ -254,29 +257,36 @@ $('#exm').onchange=e=>{exMode=e.target.value;sqLabel()};$('#exa').onclick=()=>an
 $('#ortho').onclick=e=>{const o=cam.fov<20;cam.fov=o?35:8;cam.updateProjectionMatrix();e.target.textContent=o?'Orthographic':'Perspective';view(null)};
 $('#vc').onclick=e=>{const v=e.target.dataset.v;v&&view(v)};
 $('#tree').innerHTML='<details open><summary>CYTO-VISION ASSEMBLY</summary>'+ASMS.map(a=>`<details open><summary>${a}</summary>${D.filter(d=>d.s==a).map(d=>`<button data-id="${d.id}"><em></em>${d.n}<i>${d.id}</i></button>`).join('')}</details>`).join('')+'</details>';
-addEventListener('keydown',e=>{if(e.target.tagName=='INPUT')return;const k=e.key.toLowerCase();if(k=='w'&&sel&&G[sel].userData.det)tc.setMode('translate');if(k=='e'&&sel&&G[sel].userData.det)tc.setMode('rotate');if(k=='escape')select(null)});
+addEventListener('keydown',e=>{if(e.target.tagName=='INPUT')return;const k=e.key.toLowerCase();if(k=='w'&&sel&&G[sel].userData.det)tc.setMode('translate');if(k=='e'&&sel&&G[sel].userData.det)tc.setMode('rotate');if(k=='escape'){if(sel)select(null);else if(window.parent!==window)window.parent.postMessage({type:'cv-cad-escape'},window.location.origin)}});
 // picking
 const ray=new T.Raycaster(),pt=new T.Vector2();let dn=null;
-function pick(e){const r=R.domElement.getBoundingClientRect();pt.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(pt,cam);
+function pick(e){if(!R)return null;const r=R.domElement.getBoundingClientRect();pt.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(pt,cam);
 const h=ray.intersectObjects(Object.values(G).filter(g=>g.visible),true).find(x=>x.object.userData.id);return h&&h.object.userData.id}
+if(R){
 R.domElement.addEventListener('pointerdown',e=>dn=[e.clientX,e.clientY]);
 R.domElement.addEventListener('pointerup',e=>{if(!dn||tc.axis||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>5)return;select(pick(e)||null)});
 R.domElement.addEventListener('pointermove',e=>{R.domElement.style.cursor=!e.buttons&&pick(e)?'pointer':''});
-// loop
-const q0=new T.Quaternion(),lbl=$('#lbl'),vp=$('#vp');let last=performance.now();
-function size(){const w=vp.clientWidth,h=vp.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
-new ResizeObserver(size).observe(vp);size();
-function tick(now){const dt=Math.min((now-last)/1e3,.1);last=now;
+}
+// loop (on-demand rendering during interaction, tweening, damping, and animations)
+const q0=new T.Quaternion(),lbl=$('#lbl'),vp=$('#vp');let last=performance.now(),wakeUntil=performance.now()+2000,rafId=0,isAnim=false;
+function wake(ms=1500){wakeUntil=Math.max(wakeUntil,performance.now()+ms);if(R&&!rafId){last=performance.now();rafId=requestAnimationFrame(tick)}}
+function size(){if(!R)return;const w=vp.clientWidth,h=vp.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();wake(500)}
+if(R){new ResizeObserver(size).observe(vp);size();['pointerdown','wheel','touchstart','keydown','click','input','change'].forEach(ev=>document.addEventListener(ev,()=>wake(1500),{passive:true}));document.addEventListener('pointermove',e=>{if(e.buttons)wake(1200)},{passive:true})}
+else{$('#cv').style.display='none';$('#vc').style.display='none';$('#bar').style.display='none';$('#hint').style.display='none';const fb=document.createElement('div');fb.className='nofb';fb.textContent='WebGL is unavailable in this browser. All 36 components remain browsable in the assembly list and details panel.';vp.appendChild(fb)}
+function tick(now){const dt=Math.min((now-last)/1e3,.1);last=now;let anyAn=false;
 if(tw){tw.t+=dt/.6;const e=1-Math.pow(1-Math.min(tw.t,1),3);cam.position.lerpVectors(tw.p0,tw.p,e);oc.target.lerpVectors(tw.t0,tw.tg,e);if(tw.t>=1)tw=null}
 Object.values(G).forEach(g=>{const u=g.userData,off=u.dir.clone().multiplyScalar(fx(g)).add(u.home);
-if(u.an){u.an.t+=dt/.7;const e=1-Math.pow(1-Math.min(u.an.t,1),3);g.position.lerpVectors(u.an.p,off,e);g.quaternion.slerpQuaternions(u.an.q,q0,e);if(u.an.t>=1){u.an=null;u.det=false;panel()}}
+if(u.an){anyAn=true;u.an.t+=REDUCE?1:dt/.7;const e=1-Math.pow(1-Math.min(u.an.t,1),3);g.position.lerpVectors(u.an.p,off,e);g.quaternion.slerpQuaternions(u.an.q,q0,e);if(u.an.t>=1){u.an=null;u.det=false;panel()}}
 else if(!u.det)g.position.copy(off)});
+if(R){
 oc.update();
 if(sel&&G[sel].visible){const g=G[sel];bh.visible=true;bh.setFromObject(g);const b=new T.Box3().setFromObject(g),s=b.getSize(new T.Vector3()).multiplyScalar(10),c=b.getCenter(new T.Vector3());c.y=b.max.y;c.project(cam);
 if(c.z<1){lbl.style.display='block';lbl.style.left=(c.x+1)/2*vp.clientWidth+'px';lbl.style.top=(1-c.y)/2*vp.clientHeight+'px';lbl.textContent=`${sel} · ≈ ${[s.x,s.y,s.z].map(v=>Math.round(v/5)*5).join(' × ')} mm`}else lbl.style.display='none'}
 else{bh.visible=false;lbl.style.display='none'}
-R.render(S,cam);vcUpdate();requestAnimationFrame(tick)}
-cam.position.set(45,40,50);oc.target.set(0,16,-1.5);view('iso');panel();requestAnimationFrame(tick);
+R.render(S,cam);vcUpdate();
+if(tw||anyAn||isAnim||now<wakeUntil){rafId=requestAnimationFrame(tick)}else{rafId=0}
+}}
+cam.position.set(45,40,50);oc.target.set(0,16,-1.5);view('iso');panel();if(R)wake(2000);
 </script><script>(()=>{try{
 const t=document.getElementById('tree'),inf=document.getElementById('info'),w=document.createElement('div');w.className='srch';const A=['All','Structural','Optical','Mechanical','Electronics'];
 w.innerHTML='<input type="search" id="q" placeholder="Search name or ID, e.g. OPT-002" aria-label="Search components"><div class="chips2" id="asmchips">'+A.map((a,i)=>`<span role="button" tabindex="0" data-a="${i?a+' Assembly':''}" class="${i?'':'on2'}">${a}</span>`).join('')+'</div><div class="mdl"><span>Other assemblies:</span><div class="chips2" id="mdchips"><span role="button" tabindex="0" data-m="dim" class="on2">Dim</span><span role="button" tabindex="0" data-m="hide">Hide</span></div></div><p id="asmnote"></p><p id="none" hidden>No components match.</p>';
@@ -285,7 +295,7 @@ t.insertBefore(w,t.firstChild);w.addEventListener('click',e=>e.stopPropagation()
 const dim=(g,on)=>g.traverse(o=>{if(!o.isMesh)return;if(on){if(o.userData.om)return;o.userData.om=o.material;o.userData.cs=o.castShadow;const cl=m=>{const c=m.clone();c.transparent=true;c.opacity=.07;c.depthWrite=false;return c};o.material=Array.isArray(o.material)?o.material.map(cl):cl(o.material);o.castShadow=false}else if(o.userData.om){const c=o.material;(Array.isArray(c)?c:[c]).forEach(m=>m.dispose());o.material=o.userData.om;o.castShadow=o.userData.cs;o.userData.om=null}});
 const ap=()=>{const q=w.querySelector('#q').value.trim().toLowerCase();let n=0;t.querySelectorAll('button[data-id]').forEach(b=>{const d=D.find(x=>x.id===b.dataset.id),ok=(!asm||d.s===asm)&&(!q||(d.id+' '+d.n).toLowerCase().includes(q));b.style.display=ok?'':'none';ok&&n++});
  if(q||asm)t.querySelectorAll('details').forEach(x=>x.open=true);w.querySelector('#none').hidden=n>0;
- D.forEach(d=>{const inA=!asm||d.s===asm;G[d.id].visible=inA||mode==='dim';dim(G[d.id],!inA&&mode==='dim')});
+ D.forEach(d=>{const inA=!asm||d.s===asm;G[d.id].visible=(!iso||d.id===sel)&&(inA||mode==='dim');dim(G[d.id],!inA&&mode==='dim')});
  w.querySelector('#asmnote').textContent=asm?asm+': '+D.filter(d=>d.s===asm).map(d=>d.id).join(', ')+' (from the CAD data; other assemblies '+(mode==='dim'?'dimmed':'hidden')+')':''};
 const setA=a=>{asm=a;w.querySelectorAll('#asmchips span').forEach(b=>b.classList.toggle('on2',b.dataset.a===a));ap()};
 const setM=m=>{mode=m;w.querySelectorAll('#mdchips span').forEach(b=>b.classList.toggle('on2',b.dataset.m===m));ap()};
@@ -299,5 +309,5 @@ const main=document.querySelector('main'),mk=(el,label)=>{const b=document.creat
  const set=o=>{el.classList.toggle('cl',!o);b.setAttribute('aria-expanded',String(o));b.lastChild.textContent=o?'hide':'show'};b.onclick=()=>set(el.classList.contains('cl'));return set};
 const setT=mk(t,'Components and search'),setI=mk(inf,'Part details');
 new MutationObserver(()=>{if(matchMedia('(max-width:1100px)').matches&&sel)setI(true)}).observe(inf,{childList:true});
-window.__cv={setA,setM,count:D.length,assemblies:[...new Set(D.map(d=>d.s))],select:id=>select(id)};
+window.__cv={setA:a=>{setA(a);wake(800)},setM:m=>{setM(m);wake(800)},count:D.length,assemblies:[...new Set(D.map(d=>d.s))],select:id=>{select(id);wake(800)}};
 }catch(e){console.warn('site bridge',e)}})()</script></body></html>

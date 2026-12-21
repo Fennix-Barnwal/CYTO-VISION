@@ -1,4 +1,4 @@
-import {useState,useEffect,useRef,useCallback} from 'react';import Hud from './Hud.jsx';import {FP,EZ,tr} from '../lib/motion.js';import gsap from 'gsap';import {ScrollTrigger} from 'gsap/ScrollTrigger';import {motion,AnimatePresence} from 'framer-motion'
+import {useState,useEffect,useRef,useCallback} from 'react';import {createPortal} from 'react-dom';import Hud from './Hud.jsx';import {reduced,stopLenis,startLenis,scrollToTarget} from '../lib/motion.js';import gsap from 'gsap';import {ScrollTrigger} from 'gsap/ScrollTrigger'
 const S={fill:'none',stroke:'url(#cvg)',strokeWidth:2.2,strokeLinecap:'round'}
 const ART={
 bac:<g {...S}><circle cx="22" cy="22" r="8"/><circle cx="36" cy="26" r="8"/><rect x="62" y="12" width="40" height="16" rx="8"/><path d="M12 60q10-14 20 0t20 0t20 0t20 0"/></g>,
@@ -33,23 +33,37 @@ const D=[
  t:['Acellular: no cytoplasm, ribosomes or membrane-bound organelles','Host-dependent replication','Infect animals, plants, bacteria (bacteriophages) and more'],
  d:'Viruses sit at the boundary of how “life” is defined and are not placed in the three domains of cellular life. Examples: bacteriophage T4, influenza virus, tobacco mosaic virus. Unlike bacteria, they are not treated with antibiotics.'}]
 const HUE={bac:['#43D9E9','#713BFF'],arc:['#9B6DFF','#D85CFF'],fun:['#D85CFF','#F3B66B'],pro:['#43D9E9','#D85CFF'],alg:['#43D9E9','#9B6DFF'],vir:['#D85CFF','#713BFF']}
-function Dossier({d,close}){
- const ref=useRef();useEffect(()=>{ref.current?.focus();const k=e=>e.key==='Escape'&&close();addEventListener('keydown',k);document.documentElement.classList.add('lock');return()=>{removeEventListener('keydown',k);document.documentElement.classList.remove('lock')}},[close])
- return(<motion.div className="dossier" role="dialog" aria-modal="true" aria-label={d.n+' dossier'} data-lenis-prevent="true" initial={{clipPath:'inset(100% 0 0 0)'}} animate={{clipPath:'inset(0% 0 0 0)'}} exit={{clipPath:'inset(0 0 100% 0)'}} transition={tr(.75)}>
+function Dossier({d,closing,close}){
+ const ref=useRef()
+ useEffect(()=>{
+  stopLenis()
+  const bg=[document.querySelector('.top'),document.getElementById('main'),document.querySelector('.rail'),document.querySelector('.foot')].filter(Boolean)
+  bg.forEach(e=>e.inert=true)
+  ref.current?.focus({preventScroll:true})
+  const k=e=>{
+   if(e.key==='Escape')close()
+   if(e.key==='Tab'){const b=ref.current?.closest('.dossier');if(!b)return;const f=[...b.querySelectorAll('button,a,[tabindex]:not([tabindex="-1"])')];if(!f.length)return;const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}
+  }
+  addEventListener('keydown',k);document.documentElement.classList.add('lock')
+  return()=>{bg.forEach(e=>e.inert=false);removeEventListener('keydown',k);document.documentElement.classList.remove('lock');startLenis()}
+ },[close])
+ return(<div className={'dossier'+(closing?' closing':'')} role="dialog" aria-modal="true" aria-label={d.n+' dossier'} data-lenis-prevent="true">
  <i className="gorb" style={{width:'46vmin',height:'46vmin',right:'-12vmin',top:'8vh'}}/>
  <button ref={ref} className="dclose mono" onClick={close}>Close ✕</button>
  <div className="dgrid"><div className="dleft"><p className="kick">{d.k}</p><h3 className="grad fp">{d.n}</h3><div className="dartw fr"><span className="lab" style={{left:10,top:8}}>Schematic · not a micrograph</span><svg viewBox="0 0 120 80" aria-hidden="true" className="dart">{ART[d.id]}</svg></div></div>
  <div className="dright fp" style={{animationDelay:'.15s'}}><p className="dlead">{d.d}</p><div className="cols"><div><h4 className="mono">Key facts</h4><ul>{d.f.map(x=><li key={x}>{x}</li>)}</ul></div><div><h4 className="mono">Biological characteristics</h4><ul>{d.t.map(x=><li key={x}>{x}</li>)}</ul></div></div>
- <p className="note">Schematic illustration, not a microscope image. Read further: NCERT Class IX/XI biology; OpenStax Microbiology (educational textbooks).</p></div></div></motion.div>)}
+ <p className="note">Schematic illustration, not a microscope image. Read further: NCERT Class IX/XI biology; OpenStax Microbiology (educational textbooks).</p></div></div></div>)}
 export default function Microbial(){
- const cur=useRef(),[o,so]=useState(null),sec=useRef(),trk=useRef(),pb=useRef(),sel=D.find(x=>x.id===o),op=useRef(),stRef=useRef(),close=useCallback(()=>{so(null);setTimeout(()=>op.current?.focus({preventScroll:true}),80)},[])
+ const cur=useRef(),[o,so]=useState(null),[cl,scl]=useState(false),sec=useRef(),trk=useRef(),pb=useRef(),sel=D.find(x=>x.id===o),op=useRef(),stRef=useRef(),tm=useRef()
+ const close=useCallback(()=>{clearTimeout(tm.current);const finish=()=>{so(null);scl(false);setTimeout(()=>op.current?.focus({preventScroll:true}),20)};if(reduced()){finish();return}scl(true);tm.current=setTimeout(finish,360)},[])
+ useEffect(()=>()=>clearTimeout(tm.current),[])
  useEffect(()=>{const mm=gsap.matchMedia();mm.add('(min-width:1000px) and (prefers-reduced-motion:no-preference)',()=>{
   const dist=()=>trk.current.scrollWidth-trk.current.parentElement.clientWidth
-  const tw=gsap.to(trk.current,{x:()=>-dist(),ease:'none',scrollTrigger:{trigger:sec.current,pin:true,scrub:.7,start:'top top',end:()=>'+='+dist(),invalidateOnRefresh:true,onUpdate:s=>{if(pb.current)pb.current.style.transform=`scaleX(${s.progress})`;if(cur.current)cur.current.textContent=String(Math.min(D.length,Math.floor(s.progress*D.length)+1)).padStart(2,'0')}}})
+  const tw=gsap.to(trk.current,{x:()=>-dist(),ease:'none',scrollTrigger:{trigger:sec.current,pin:true,scrub:true,start:'top top',end:()=>'+='+dist(),invalidateOnRefresh:true,onUpdate:s=>{if(pb.current)pb.current.style.transform=`scaleX(${s.progress})`;if(cur.current)cur.current.textContent=String(Math.min(D.length,Math.floor(s.progress*D.length)+1)).padStart(2,'0')}}})
   stRef.current=tw.scrollTrigger
   gsap.utils.toArray('.lens svg.ring').forEach(el=>gsap.to(el,{rotate:90,ease:'none',scrollTrigger:{trigger:sec.current,start:'top top',end:()=>'+='+dist(),scrub:true}}))})
   return()=>{stRef.current=null;mm.revert()}},[])
- const onFoc=e=>{const s=e.target.closest?.('.slide'),m=trk.current?.parentElement;if(!s||!m)return;m.scrollLeft=0;const st=stRef.current;if(!st)return;const dist=trk.current.scrollWidth-m.clientWidth,left=s.getBoundingClientRect().left-trk.current.getBoundingClientRect().left;scrollTo({top:st.start+Math.min(1,Math.max(0,left/dist))*(st.end-st.start),behavior:'auto'})}
+ const onFoc=e=>{const s=e.target.closest?.('.slide'),m=trk.current?.parentElement;if(!s||!m)return;m.scrollLeft=0;const st=stRef.current;if(!st)return;const dist=trk.current.scrollWidth-m.clientWidth,left=s.getBoundingClientRect().left-trk.current.getBoundingClientRect().left;scrollToTarget(st.start+Math.min(1,Math.max(0,left/dist))*(st.end-st.start),{immediate:true})}
  return(<section id="microbial" ref={sec} className="sec mic"><svg width="0" height="0" style={{position:'absolute'}} aria-hidden="true"><defs><linearGradient id="cvg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#D85CFF"/><stop offset=".55" stopColor="#9B6DFF"/><stop offset="1" stopColor="#43D9E9"/></linearGradient></defs></svg>
  <div className="mhead"><div className="kickrow"><p className="kick">The microbial universe</p><Hud items={[['Specimen',<span ref={cur} key="c">01</span>],['Groups','06'],['Drawings','Schematic']]}/></div><h2 className="grad">A world beyond <span className="o">the naked eye.</span></h2><p className="lead">Most microorganisms are too small to see unaided. Move through six groups of microscopic life; open a dossier for the full account. Drawings are schematic illustrations, not microscope images.</p></div>
  <div className="mclip"><div className="mtrack" ref={trk} onFocusCapture={onFoc}>{D.map((d,i)=><article key={d.id} className="slide" style={{'--a':HUE[d.id][0],'--b':HUE[d.id][1]}}>
@@ -57,7 +71,7 @@ export default function Microbial(){
    <div className="disc"><svg viewBox="0 0 120 80" className="spec">{ART[d.id]}</svg></div></div>
   <div className="stext"><p className="mono kick">Specimen {String(i+1).padStart(2,'0')} / 06 · {d.k}</p><h3>{d.n}</h3><p className="si">{d.i}</p>
    <dl><div><dt className="mono">Key fact</dt><dd>{d.f[0]}</dd></div><div><dt className="mono">Characteristic</dt><dd>{d.t[0]}</dd></div></dl>
-   <button className="btn" onClick={e=>{op.current=e.currentTarget;so(d.id)}} aria-haspopup="dialog">Open dossier</button></div></article>)}
+   <button className="btn" onClick={e=>{clearTimeout(tm.current);scl(false);op.current=e.currentTarget;so(d.id)}} aria-haspopup="dialog">Open dossier</button></div></article>)}
   <div className="slide end"><p className="mono kick">End of the track</p><h3 className="grad">Now, how do we <span className="o">see them?</span></h3><a className="btn p" href="#microscopy">To the optical bench</a></div></div></div>
  <div className="mprog" aria-hidden="true"><i ref={pb}/></div>
- <AnimatePresence>{sel&&<Dossier key={sel.id} d={sel} close={close}/>}</AnimatePresence></section>)}
+ {typeof document!=='undefined'&&sel&&createPortal(<Dossier key={sel.id} d={sel} closing={cl} close={close}/>,document.body)}</section>)}

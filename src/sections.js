@@ -4,6 +4,6 @@ export const SECTIONS=[
 {id:'microscopy',label:'Optical bench',desc:'Light, magnification and resolution',tag:'Interactive'},
 {id:'vision',label:'Vision pipeline',desc:'Seven stages from pixels to counts',tag:'Simulated'},
 {id:'software',label:'Analysis console',desc:'A working interface on synthetic data',tag:'Simulated'},
-{id:'engineering',label:'The instrument',desc:'The original interactive CAD model',tag:'Developed'},
-{id:'status',label:'Status ledger',desc:'What is built, simulated and planned',tag:'Honest'},
+{id:'engineering',label:'The instrument',desc:'Supporting image-acquisition hardware in CAD',tag:'Developed'},
+{id:'status',label:'Architecture & status',desc:'Unified system overview and honest current state',tag:'Honest'},
 {id:'references',label:'References',desc:'Nine sources from the project report',tag:'Sources'}]

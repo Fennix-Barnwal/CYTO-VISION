@@ -16,10 +16,10 @@ export default function Hero(){
  useEffect(()=>{
   const ctx=gsap.context(()=>{
    if(!reduce){
-    gsap.from('.hl>span',{yPercent:115,duration:1.6,stagger:.16,ease:'power4.out',delay:.7})
-    gsap.from('.hin',{y:24,opacity:0,duration:1.1,stagger:.12,ease:'power3.out',delay:1.2})
-    gsap.to('.htype',{yPercent:-22,opacity:.0,ease:'none',scrollTrigger:{trigger:root.current,start:'8% top',end:'42% top',scrub:true}})
-    gsap.to('.hsub',{y:-80,opacity:0,ease:'none',scrollTrigger:{trigger:root.current,start:'4% top',end:'28% top',scrub:true}})}},root)
+    gsap.from('.hl>span',{yPercent:115,duration:1.5,stagger:.16,ease:'power4.out',delay:.7})
+    gsap.from('.hin',{y:24,opacity:0,duration:1.1,stagger:.12,ease:'power3.out',delay:1.15})
+    gsap.to('.htype',{yPercent:-20,opacity:0,ease:'none',scrollTrigger:{trigger:root.current,start:'10% top',end:'48% top',scrub:true}})
+    gsap.to('.hsub',{y:-72,opacity:0,ease:'none',scrollTrigger:{trigger:root.current,start:'5% top',end:'34% top',scrub:true}})}},root)
   if(!ok)return()=>ctx.revert()
   const small=innerWidth<800,disp=[]
   let r;try{r=new THREE.WebGLRenderer({canvas:cv.current,antialias:!small,alpha:true,powerPreference:'high-performance'})}catch{setOk(false);return()=>ctx.revert()}
@@ -57,12 +57,14 @@ export default function Hero(){
   const h1=halo(0x713BFF,11,.6),h2=halo(0x43D9E9,9,.16)
   let lay={cx:2.6,cy:0,cs:1.9,hx:-4.4,hy:2.2,hs:.6}
   const stick=root.current.querySelector('.hstick')
+  if(slr.current)slr.current.style.width='110px'
   const sz=()=>{const w=stick.clientWidth,h=stick.clientHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();const a=w/h
    lay=a<.95?{cx:.2,cy:1.35,cs:1.45,hx:-1.1,hy:-.2,hs:.42}:a<1.4?{cx:2.1,cy:.4,cs:1.5,hx:-3.2,hy:2.2,hs:.5}:{cx:Math.min(4.1,a*1.5),cy:.1,cs:1.95,hx:-Math.min(5,a*2.2),hy:2.3,hs:.62}}
   sz();addEventListener('resize',sz)
-  const intro={v:reduce?1:0};if(!reduce)gsap.to(intro,{v:1,duration:2.6,ease:'power3.out',delay:.4})
+  const intro={v:reduce?1:0};if(!reduce)gsap.to(intro,{v:1,duration:2.4,ease:'power3.out',delay:.4})
   const mouse={x:0,y:0},sm={x:0,y:0},mv=e=>{mouse.x=e.clientX/innerWidth-.5;mouse.y=e.clientY/innerHeight-.5};if(!reduce)addEventListener('pointermove',mv,{passive:true})
-  let raf,vis=true;const io=new IntersectionObserver(([e])=>{vis=e.isIntersecting});io.observe(root.current);const clk=new THREE.Clock(),tgt=new THREE.Vector3()
+  let raf=0,vis=true,lastZ='',lastS=''
+  const clk=new THREE.Clock(),tgt=new THREE.Vector3(),hf=stick.querySelector('.hfill')
   const fmt=u=>u>=1000?(u/1000).toFixed(u>=10000?0:1)+' mm':u>=10?u.toFixed(0)+' µm':u>=1?u.toFixed(1)+' µm':(u*1000).toFixed(0)+' nm'
   const frame=()=>{const t=reduce?2:clk.getElapsedTime(),span=Math.max(1,root.current.offsetHeight-innerHeight),q0=reduce?0:Math.min(Math.max(scrollY/span,0),1),q=q0*q0*(3-2*q0),e=1-(1-intro.v)**3
    sm.x+=(mouse.x-sm.x)*.05;sm.y+=(mouse.y-sm.y)*.05
@@ -75,17 +77,20 @@ export default function Hero(){
    cam.position.set(lay.cx*q+sm.x*.8*(1-q),lay.cy*q-sm.y*.5*(1-q),cz);cam.lookAt(tgt)
    h1.position.set(lay.cx,lay.cy,-2.5);h2.position.set(0,-3,-8);pts.rotation.y=t*.004
    pm.opacity=.7*e;h1.material.opacity=.6*e*(1-q*.6);h2.material.opacity=.16*e
-   if(zr.current){const z=Math.exp(q0*Math.log(600));zr.current.textContent='×'+(z<10?z.toFixed(1):Math.round(z));sbr.current.textContent=fmt(1000/z);slr.current.style.width=(110)+'px'}
-   const hf=stick.querySelector('.hfill');if(hf)hf.style.opacity=Math.max(0,(q0-.72)/.28)
+   if(zr.current){const z=Math.exp(q0*Math.log(600)),zt='×'+(z<10?z.toFixed(1):Math.round(z)),st=fmt(1000/z);if(zt!==lastZ){lastZ=zt;zr.current.textContent=zt}if(st!==lastS){lastS=st;sbr.current.textContent=st}}
+   if(hf)hf.style.opacity=Math.max(0,(q0-.74)/.26)
    r.render(s,cam)}
-  const loop=()=>{raf=requestAnimationFrame(loop);if(vis)frame()}
-  let cleanR;if(reduce){frame();const rr=()=>{sz();frame()};addEventListener('resize',rr);cleanR=()=>removeEventListener('resize',rr)}else loop()
-  return()=>{cvEl.removeEventListener('webglcontextlost',lost);cancelAnimationFrame(raf);io.disconnect();removeEventListener('resize',sz);removeEventListener('pointermove',mv);cleanR?.();ctx.revert();disp.forEach(d=>d.dispose?.());s.traverse(o=>{o.geometry?.dispose?.()});r.dispose()}
+  const loop=()=>{if(!vis||document.documentElement.classList.contains('lock')){raf=0;return}frame();raf=requestAnimationFrame(loop)}
+  const wake=()=>{if(vis&&!reduce&&!raf&&!document.documentElement.classList.contains('lock')){clk.getDelta();raf=requestAnimationFrame(loop)}}
+  const io=new IntersectionObserver(([e])=>{vis=e.isIntersecting&&e.intersectionRatio>.04;if(vis)wake()},{threshold:[0,.04,.1]});io.observe(root.current)
+  const mo=new MutationObserver(wake);mo.observe(document.documentElement,{attributes:true,attributeFilter:['class']})
+  let cleanR;if(reduce){frame();const rr=()=>{sz();frame()};addEventListener('resize',rr);cleanR=()=>removeEventListener('resize',rr)}else raf=requestAnimationFrame(loop)
+  return()=>{cvEl.removeEventListener('webglcontextlost',lost);cancelAnimationFrame(raf);io.disconnect();mo.disconnect();removeEventListener('resize',sz);removeEventListener('pointermove',mv);cleanR?.();ctx.revert();disp.forEach(d=>d.dispose?.());s.traverse(o=>{o.geometry?.dispose?.()});r.dispose()}
  },[ok,reduce])
  return(<section id="hero" ref={root} className="hero" style={reduce?{height:'100vh'}:undefined}><div className="hstick">
   <div className="hcopy"><div className="htype"><h1 aria-label="See what the eye cannot."><span className="hl"><span>SEE WHAT</span></span><span className="hl"><span className="out">THE EYE CANNOT.</span></span></h1></div>
-  <div className="hsub"><p className="hk hin mono">CBSE Science Exhibition 2026 · AI for Better Life</p><p className="lead hin">Beyond conventional microscopy. Towards intelligent biological discovery.</p>
-   <div className="btns hin"><a className="btn p" href="#microbial">Begin the descent</a><a className="btn" href="#engineering">Open the instrument</a></div>
+  <div className="hsub"><p className="hk hin mono">CBSE Science Exhibition 2026 · AI for Better Life</p><p className="lead hin">An AI-powered microscopic image-analysis system supported by custom optical acquisition hardware.</p>
+   <div className="btns hin"><a className="btn p" href="#vision">Explore AI analysis</a><a className="btn" href="#engineering">Inspect the hardware</a></div>
    <p className="note hin" style={{marginTop:18}}>The cell and spirillum are stylised illustrations, not microscope images. The zoom readout is illustrative.</p></div></div>
   {ok?<canvas ref={cv} aria-hidden="true"/>:<div className="fb" aria-hidden="true"><i className="a"/><i className="b"/></div>}
   <div className="hvig"/><div className="hfill"/>
